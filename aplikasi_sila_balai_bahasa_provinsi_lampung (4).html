@@ -1,0 +1,2938 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SILA - Balai Bahasa Provinsi Lampung</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+              900: '#0f294a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Pengaturan khusus cetak dokumen LRPK */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-100">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+      </div>
+      <p id="confirmMessage" class="text-sm text-slate-600 mb-6">Apakah Anda yakin ingin melanjutkan?</p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-brand-700 hover:bg-brand-800 transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HALAMAN LOGIN ==================== -->
+  <section id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-brand-900 via-brand-800 to-sky-900">
+    <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+      <!-- Panel Kiri: Branding -->
+      <div class="md:col-span-5 bg-brand-900 text-white p-8 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-48 h-48 bg-sky-500/20 rounded-full blur-2xl"></div>
+        <div class="absolute -bottom-16 -left-16 w-48 h-48 bg-amber-500/20 rounded-full blur-2xl"></div>
+
+        <div class="relative z-10">
+          <!-- Logo Resmi Kemendikdasmen Balai Bahasa Provinsi Lampung -->
+          <div class="bg-white rounded-2xl p-3.5 mb-6 shadow-lg inline-flex items-center justify-center w-full">
+            <div class="app-logo-slot w-full flex items-center justify-center"></div>
+          </div>
+
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-brand-600 flex items-center justify-center shadow-lg shrink-0">
+              <i class="fa-solid fa-book-open-reader text-lg text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight leading-none">SILA</h1>
+              <p class="text-xs text-sky-200 font-medium mt-0.5">Sistem Informasi Layanan & Administrasi</p>
+            </div>
+          </div>
+
+          <h2 class="text-lg font-bold leading-snug mb-2">Balai Bahasa Provinsi Lampung</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Portal terpadu pegawai untuk pelaporan Perjalanan Dinas (LRPK), layanan peminjaman BMN, pengajuan ATK, informasi kedinasan, dan sinkronisasi 2 arah ke Google Sheet & AppSheet.
+          </p>
+        </div>
+
+        <div class="relative z-10 mt-8 pt-6 border-t border-white/10 text-xs text-slate-300 space-y-2">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-location-dot text-sky-400"></i>
+            <span>Jl. Beringin II No. 40, Teluk Betung, Bandar Lampung</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-table text-emerald-400"></i>
+            <span>Terintegrasi 1 Database Google Sheet & AppSheet</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Kanan: Form Login -->
+      <div class="md:col-span-7 p-8 sm:p-10 flex flex-col justify-center">
+        <div class="mb-6">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 mb-3">
+            <i class="fa-solid fa-shield-halved"></i> Akses Pegawai Terverifikasi
+          </span>
+          <h3 class="text-2xl font-bold text-slate-900">Masuk ke Aplikasi SILA</h3>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="loginNip" class="block text-sm font-semibold text-slate-700 mb-1.5">NIP</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <i class="fa-solid fa-id-card"></i>
+              </span>
+              <input
+                type="text"
+                id="loginNip"
+                required
+                placeholder="Masukkan NIP"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="loginPassword" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                <i class="fa-solid fa-lock"></i>
+              </span>
+              <input
+                type="password"
+                id="loginPassword"
+                required
+                placeholder="Masukkan kata sandi"
+                class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition"
+              />
+              <button type="button" id="togglePasswordBtn" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm shadow-lg shadow-brand-700/25 transition flex items-center justify-center gap-2">
+            <span>Masuk Sekarang</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== APLIKASI UTAMA ==================== -->
+  <div id="appView" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Overlay Sidebar Mobile -->
+    <div id="mobileOverlay" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- SIDEBAR NAVIGASI -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-brand-900 text-white flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+      <!-- Brand Header dengan Logo Resmi -->
+      <div class="p-4 border-b border-white/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-brand-600 flex items-center justify-center shadow">
+              <i class="fa-solid fa-book-open-reader text-white text-sm"></i>
+            </div>
+            <div>
+              <h1 class="font-extrabold text-base leading-none">SILA</h1>
+              <p class="text-[11px] text-sky-200 mt-0.5">Balai Bahasa Lampung</p>
+            </div>
+          </div>
+          <button id="closeSidebarBtn" class="lg:hidden text-slate-300 hover:text-white p-1">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+        <div class="bg-white rounded-xl px-2.5 py-2 shadow-sm">
+          <div class="app-logo-slot w-full flex items-center justify-center"></div>
+        </div>
+      </div>
+
+      <!-- Profil Pegawai Login -->
+      <div class="p-4 mx-3 mt-4 rounded-2xl bg-white/10 border border-white/10">
+        <div class="flex items-center gap-3">
+          <div id="sidebarAvatar" class="w-10 h-10 rounded-full bg-sky-500/30 text-sky-200 font-bold flex items-center justify-center text-sm shrink-0">
+            AS
+          </div>
+          <div class="min-w-0">
+            <p id="sidebarUserName" class="text-sm font-semibold truncate">Nama Pegawai</p>
+            <p id="sidebarUserNip" class="text-xs text-sky-200/80 font-mono truncate">NIP</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Navigasi -->
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto mt-2">
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Menu Utama</p>
+
+        <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-house w-5 text-center"></i>
+          <span>Beranda & Ringkasan</span>
+        </button>
+
+        <button data-nav="perjalanan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-plane-departure w-5 text-center"></i>
+          <span>Perjalanan Dinas (LRPK)</span>
+        </button>
+
+        <button data-nav="riwayat" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-file-lines w-5 text-center"></i>
+          <span>Arsip & Cetak LRPK</span>
+        </button>
+
+        <button data-nav="layanan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-boxes-stacked w-5 text-center"></i>
+          <span>Layanan BMN, ATK & Lainnya</span>
+        </button>
+
+        <button data-nav="informasi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-bullhorn w-5 text-center"></i>
+          <span>Informasi Pegawai</span>
+        </button>
+
+        <button data-nav="pegawai" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-users w-5 text-center"></i>
+          <span>Direktori Pegawai</span>
+        </button>
+
+        <!-- Tautan Website Lain (Tersedia untuk Semua Pegawai) -->
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-5 mb-2">Tautan Website & Layanan</p>
+        <div id="sidebarExternalLinks" class="space-y-1"></div>
+
+        <!-- Menu Khusus Admin -->
+        <div id="adminNavSection" class="hidden">
+          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-amber-300 mt-5 mb-2">Menu Admin</p>
+
+          <button data-nav="admin" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i class="fa-solid fa-user-shield w-5 text-center"></i>
+            <span>Panel Admin & Tinjauan</span>
+          </button>
+
+          <button data-nav="pengaturan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i class="fa-solid fa-sliders w-5 text-center"></i>
+            <span>Kepala Balai & Sheet</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Footer Sidebar -->
+      <div class="p-4 border-t border-white/10">
+        <button id="logoutBtn" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-sm font-medium transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- TOPBAR -->
+      <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="openSidebarBtn" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-900 truncate">Beranda</h2>
+            <p class="text-xs text-slate-500 hidden sm:block">Balai Bahasa Provinsi Lampung • Terhubung 1 Google Sheet</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Status Sinkronisasi 2 Arah -->
+          <button id="syncNowBtn" title="Sinkronisasi 2 Arah dengan Google Sheet" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="syncLabel" class="hidden sm:inline">Mode Lokal</span>
+            <i id="syncIcon" class="fa-solid fa-arrows-rotate text-[11px]"></i>
+          </button>
+
+          <!-- Tombol Buka AppSheet -->
+          <a id="openAppSheetTopBtn" href="#" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200 transition">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span>AppSheet</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- MAIN CONTAINER -->
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- ==================== VIEW 1: BERANDA ==================== -->
+        <section id="view-dashboard" class="app-section space-y-6">
+          <!-- Banner Sambutan -->
+          <div class="rounded-3xl bg-gradient-to-r from-brand-900 via-brand-800 to-sky-800 text-white p-6 sm:p-8 shadow-lg relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-sky-300 mb-1">Selamat Datang di SILA</p>
+                <h3 id="welcomeUserTitle" class="text-2xl sm:text-3xl font-extrabold">Halo, Pegawai!</h3>
+                <p class="text-sm text-slate-200 mt-1.5 max-w-2xl">
+                  Kelola laporan perjalanan dinas (LRPK), data Dapobas, serta akses informasi kedinasan Balai Bahasa Provinsi Lampung secara terpusat dalam satu database Google Sheet.
+                </p>
+              </div>
+              <button onclick="navigateTo('perjalanan')" class="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg transition">
+                <i class="fa-solid fa-plus"></i>
+                <span>Buat Laporan Perjadin</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kartu Statistik -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Total LRPK</span>
+                <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center"><i class="fa-solid fa-file-signature"></i></div>
+              </div>
+              <p id="statTotalLrpk" class="text-2xl font-extrabold text-slate-900">0</p>
+              <p class="text-xs text-slate-500 mt-1">Tercatat di Sheet Perjalanan_Dinas</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Total Pegawai</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+              </div>
+              <p id="statTotalPegawai" class="text-2xl font-extrabold text-slate-900">0</p>
+              <p class="text-xs text-slate-500 mt-1">Tercatat di Sheet Pegawai</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Informasi Aktif</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-bullhorn"></i></div>
+              </div>
+              <p id="statTotalInfo" class="text-2xl font-extrabold text-slate-900">0</p>
+              <p class="text-xs text-slate-500 mt-1">Tercatat di Sheet Informasi</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Kepala Balai</span>
+                <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-user-tie"></i></div>
+              </div>
+              <p id="statKepalaBalai" class="text-sm font-bold text-slate-900 line-clamp-1">-</p>
+              <p id="statKepalaNip" class="text-xs text-slate-500 font-mono mt-1 truncate">NIP: -</p>
+            </div>
+          </div>
+
+          <!-- Grid Bawah: Akses Cepat Layanan (Taplink Style) & SOP -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-layer-group text-brand-600"></i>
+                  Layanan Cepat Pegawai (BMN, ATK & Administrasi)
+                </h4>
+                <p class="text-xs text-slate-500">Klik layanan di bawah untuk langsung membuka formulir permohonan.</p>
+              </div>
+              <button onclick="navigateTo('layanan')" class="text-xs font-semibold text-brand-600 hover:underline self-start sm:self-auto">Lihat Semua Layanan →</button>
+            </div>
+            <div id="dashboardLayananGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- SOP Pertanggungjawaban -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <h4 class="font-bold text-slate-900 flex items-center gap-2 mb-4">
+                <i class="fa-solid fa-circle-info text-brand-600"></i>
+                Alur Pertanggungjawaban LRPK
+              </h4>
+              <ol class="space-y-3 text-sm text-slate-600">
+                <li class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                  <span>Isi formulir <strong>Perjalanan Dinas (LRPK)</strong> lengkap dengan 6 foto dokumentasi rasio 16:9.</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                  <span>Cetak formulir laporan sebanyak <strong>2 rangkap</strong> dan sertai dengan <strong>Surat Tugas</strong>.</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                  <span>Formulir ditandatangani oleh <strong>Pelapor</strong> dan <strong>Kepala Balai</strong> (Nama & NIP dapat diatur manual).</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0">4</span>
+                  <span>Serahkan <strong>1 lembar</strong> kepada <strong>Tiur (Bendahara)</strong> dan <strong>1 lembar</strong> kepada <strong>Endro</strong> untuk diarsipkan.</span>
+                </li>
+              </ol>
+            </div>
+
+            <!-- Pengumuman & Laporan Terakhir -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                  <i class="fa-solid fa-clock-rotate-left text-sky-600"></i>
+                  Laporan Perjalanan Dinas Terbaru
+                </h4>
+                <button onclick="navigateTo('riwayat')" class="text-xs font-semibold text-brand-600 hover:underline">Lihat Semua</button>
+              </div>
+              <div id="dashboardRecentList" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: FORM PERJALANAN DINAS (LRPK) ==================== -->
+        <section id="view-perjalanan" class="app-section hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="bg-brand-900 text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-200 mb-2">
+                  Terhubung ke Sheet: Perjalanan_Dinas
+                </span>
+                <h3 class="text-xl font-bold">Formulir Laporan Ringkas Pelaksanaan Kegiatan (LRPK)</h3>
+                <p class="text-xs text-slate-300 mt-1">Isian ini tersimpan otomatis ke Google Sheet & AppSheet serta siap dicetak menjadi dokumen resmi.</p>
+              </div>
+              <button type="button" onclick="navigateTo('pengaturan')" class="admin-only hidden px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition shrink-0">
+                <i class="fa-solid fa-user-pen mr-1"></i> Ubah Kepala Balai
+              </button>
+            </div>
+
+            <form id="lrpkForm" class="p-6 space-y-8">
+              <!-- BAGIAN 1: DATA UTAMA LRPK -->
+              <div>
+                <h4 class="text-base font-bold text-brand-900 pb-2 border-b border-slate-200 mb-4 flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-700 text-xs flex items-center justify-center font-bold">1</span>
+                  Bagian 1: Data Laporan Ringkas Pelaksanaan Kegiatan BBPL
+                </h4>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pelapor Kegiatan *</label>
+                    <input type="text" id="fNamaPelapor" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">NIP Pelapor Kegiatan *</label>
+                    <input type="text" id="fNipPelapor" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+
+                  <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kegiatan *</label>
+                    <input type="text" id="fNamaKegiatan" required placeholder="Contoh: Implementasi PMK No.39 Tahun 2024 Standar Biaya Masukan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Sasaran Kegiatan (SK) *</label>
+                    <select id="fNomorSK" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+                      <option value="-">- (Tidak termasuk dalam SK)</option>
+                      <option value="[SK 1.0] Tersedianya produk pengembangan bahasa dan sastra">[SK 1.0] Tersedianya produk pengembangan bahasa dan sastra</option>
+                      <option value="[SK 2.0] Meningkatnya partisipasi masyarakat dalam gerakan literasi kebahasaan dan kesastraan">[SK 2.0] Meningkatnya partisipasi masyarakat dalam gerakan literasi kebahasaan dan kesastraan</option>
+                      <option value="[SK 3.0] Terbinanya lembaga dalam program kebahasaan dan kesastraan">[SK 3.0] Terbinanya lembaga dalam program kebahasaan dan kesastraan</option>
+                      <option value="[SK 4.0] Meningkatnya jumlah pemelajar BIPA">[SK 4.0] Meningkatnya jumlah pemelajar BIPA</option>
+                      <option value="[SK 5.0] Tersedianya produk diplomasi bahasa">[SK 5.0] Tersedianya produk diplomasi bahasa</option>
+                      <option value="[SK 6.0] Meningkatnya partisipasi masyarakat dalam pelindungan bahasa dan sastra">[SK 6.0] Meningkatnya partisipasi masyarakat dalam pelindungan bahasa dan sastra</option>
+                      <option value="[SK 7.0] Meningkatnya tata kelola satuan kerja di lingkungan KBP Lampung">[SK 7.0] Meningkatnya tata kelola satuan kerja di lingkungan KBP Lampung</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Indikator Kinerja Kegiatan (IKK) *</label>
+                    <select id="fNomorIKK" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+                      <option value="-">- (Tidak termasuk dalam IKK)</option>
+                      <option value="[IKK 1.1] Jumlah produk pengembangan bahasa dan sastra">[IKK 1.1] Jumlah produk pengembangan bahasa dan sastra</option>
+                      <option value="[IKK 2.1] Jumlah penutur bahasa yang terbina melalui program literasi kebahasaan dan kesastraan">[IKK 2.1] Jumlah penutur bahasa yang terbina melalui program literasi kebahasaan dan kesastraan</option>
+                      <option value="[IKK 3.1] Jumlah lembaga yang terbina penggunaan bahasanya">[IKK 3.1] Jumlah lembaga yang terbina penggunaan bahasanya</option>
+                      <option value="[IKK 3.2] Jumlah komunitas penggerak literasi yang terbina">[IKK 3.2] Jumlah komunitas penggerak literasi yang terbina</option>
+                      <option value="[IKK 4.1] Jumlah pemelajar bahasa Indonesia bagi penutur asing (BIPA)">[IKK 4.1] Jumlah pemelajar bahasa Indonesia bagi penutur asing (BIPA)</option>
+                      <option value="[IKK 5.1] Jumlah produk penerjemahan">[IKK 5.1] Jumlah produk penerjemahan</option>
+                      <option value="[IKK 6.1] Jumlah partisipan pelindungan bahasa dan sastra daerah">[IKK 6.1] Jumlah partisipan pelindungan bahasa dan sastra daerah</option>
+                      <option value="[IKK 7.1] Predikat SAKIP minimal BB">[IKK 7.1] Predikat SAKIP minimal BB</option>
+                      <option value="[IKK 7.2] Nilai Kinerja Anggaran atas Pelaksanaan RKA-K/L Satker minimal 93">[IKK 7.2] Nilai Kinerja Anggaran atas Pelaksanaan RKA-K/L Satker minimal 93</option>
+                    </select>
+                  </div>
+
+                  <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pelaksana / NIP *</label>
+                    <input type="text" id="fPelaksana" required placeholder="Koordinator ditulis pertama, pisahkan dengan tanda (;). Contoh: Nama1/NIP1; Nama2/NIP2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Surat Tugas *</label>
+                    <input type="date" id="fTglST" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat Tugas *</label>
+                    <input type="text" id="fNoST" required placeholder="Contoh: 0962/I5.21/PR.07.05/2024" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Berangkat *</label>
+                    <input type="date" id="fTglBerangkat" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Kembali *</label>
+                    <input type="date" id="fTglKembali" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Lama Pelaksanaan (Hari) *</label>
+                    <input type="number" min="1" id="fLamaHari" required placeholder="Otomatis terhitung atau isi angka" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat Pelaksanaan Kegiatan *</label>
+                    <input type="text" id="fTempat" required placeholder="Nama tempat dan alamat pelaksanaan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                  </div>
+
+                  <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tujuan Pelaksanaan Kegiatan *</label>
+                    <textarea id="fTujuan" rows="3" required placeholder="Deskripsikan tujuan yang ingin dicapai dari perjalanan dinas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                  </div>
+
+                  <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Hasil Pelaksanaan Kegiatan *</label>
+                    <textarea id="fHasil" rows="4" required placeholder="Deskripsikan proses dan hasil dari perjalanan dinas yang dilakukan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- DOKUMENTASI FOTO (MAKS 6 FOTO 16:9) -->
+              <div>
+                <h4 class="text-base font-bold text-brand-900 pb-2 border-b border-slate-200 mb-3 flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 text-xs flex items-center justify-center font-bold"><i class="fa-solid fa-camera"></i></span>
+                  Unggah Dokumentasi (Hingga 6 Foto Landskap 16:9)
+                </h4>
+                <p class="text-xs text-slate-500 mb-3">Tampilkan proses kegiatan, pelaksanaan, dan ekspresi peserta. Foto akan otomatis muncul di halaman lampiran cetak LRPK.</p>
+
+                <label class="flex flex-col items-center justify-center w-full p-5 border-2 border-dashed border-slate-300 rounded-2xl cursor-pointer bg-slate-50 hover:bg-slate-100 transition">
+                  <i class="fa-solid fa-cloud-arrow-up text-2xl text-brand-600 mb-2"></i>
+                  <span class="text-sm font-semibold text-slate-700">Pilih hingga 6 foto dokumentasi</span>
+                  <span class="text-xs text-slate-500 mt-0.5">Format JPG/PNG (Disarankan rasio 16:9)</span>
+                  <input type="file" id="fDokumentasi" accept="image/*" multiple class="hidden" />
+                </label>
+
+                <div id="photoPreviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4"></div>
+              </div>
+
+              <!-- BAGIAN 2: DATA DAPOBAS KBPL (OPSIONAL) -->
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">Bagian 2: Data Dapobas Balai Bahasa Provinsi Lampung</h4>
+                    <p class="text-xs text-slate-500">Isi hanya jika kegiatan dilaksanakan menggunakan anggaran Balai Bahasa Provinsi Lampung.</p>
+                  </div>
+                  <label class="inline-flex items-center cursor-pointer shrink-0">
+                    <input type="checkbox" id="toggleDapobas" class="sr-only peer" />
+                    <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-brand-600"></div>
+                  </label>
+                </div>
+
+                <div id="dapobasFields" class="hidden grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-slate-200">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Peserta Kegiatan</label>
+                    <input type="number" id="fJmlPeserta" placeholder="Tulis angka jika ada" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Lembaga yang Terlibat</label>
+                    <input type="number" id="fJmlLembaga" placeholder="Tulis angka jika ada" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none" />
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Narasumber (Lengkap beserta gelar, pisahkan dengan ;)</label>
+                    <input type="text" id="fNarasumber" placeholder="Contoh: Dr. Budi Santoso, M.Pd.; Prof. Siti Aminah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tautan / Nama File Materi Narasumber (PDF)</label>
+                    <input type="text" id="fMateriLink" placeholder="Link Google Drive atau nama file PDF" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kosakata yang Terdata (Angka)</label>
+                    <input type="number" id="fKosakata" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Karya Sastra yang Terdata (Angka)</label>
+                    <input type="number" id="fKaryaSastra" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Komunitas Literasi yang Terdata (Angka)</label>
+                    <input type="number" id="fKomunitas" placeholder="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- INFO PENANDATANGAN (KEPALA BALAI MANUAL) -->
+              <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <i class="fa-solid fa-pen-nib text-amber-600 mt-1"></i>
+                  <div>
+                    <p class="text-xs font-bold text-amber-900">Penandatangan Kepala Balai:</p>
+                    <p id="formKepalaPreview" class="text-sm font-semibold text-slate-800 mt-0.5">-</p>
+                  </div>
+                </div>
+                <button type="button" onclick="navigateTo('pengaturan')" class="admin-only hidden text-xs font-semibold text-amber-800 bg-amber-200/70 hover:bg-amber-200 px-3 py-2 rounded-xl transition shrink-0">
+                  Edit Nama & NIP Kepala Balai
+                </button>
+              </div>
+
+              <!-- TOMBOL AKSI FORMULIR -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4 border-t border-slate-200">
+                <button type="reset" id="resetLrpkBtn" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                  <i class="fa-solid fa-rotate-left mr-1.5"></i> Reset Formulir
+                </button>
+                <button type="submit" class="px-6 py-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm shadow-lg shadow-brand-700/25 transition">
+                  <i class="fa-solid fa-paper-plane mr-1.5"></i> Simpan ke Sheet & Pratinjau Cetak
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: ARSIP & CETAK LRPK ==================== -->
+        <section id="view-riwayat" class="app-section hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Arsip & Cetak Laporan Ringkas (LRPK)</h3>
+                <p class="text-xs text-slate-500">Cari riwayat perjalanan dinas, tinjau status verifikasi, atau cetak dokumen resmi.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="text" id="searchLrpk" placeholder="Cari kegiatan / pelapor / No. ST..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-brand-500" />
+                <button onclick="navigateTo('perjalanan')" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold shrink-0 transition">
+                  <i class="fa-solid fa-plus mr-1"></i> Baru
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50">
+                    <th class="py-3 px-4 rounded-tl-xl">Tanggal & No. ST</th>
+                    <th class="py-3 px-4">Pelapor / NIP</th>
+                    <th class="py-3 px-4">Kegiatan & Tempat</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4 text-right rounded-tr-xl">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="lrpkTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3B: LAYANAN INTERNAL (BMN, ATK & LAIN-LAIN) ==================== -->
+        <section id="view-layanan" class="app-section hidden space-y-6">
+          <div class="rounded-3xl bg-gradient-to-r from-brand-900 to-sky-800 text-white p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/15 text-sky-100 mb-2">
+                <i class="fa-solid fa-link"></i> Portal Layanan Terpadu SILA
+              </span>
+              <h3 class="text-xl font-extrabold">Layanan Peminjaman BMN, Pengajuan ATK & Lainnya</h3>
+              <p class="text-xs text-slate-200 mt-1 max-w-2xl">
+                Pilih layanan di bawah ini untuk membuka formulir resmi yang telah disiapkan. Admin dapat mengatur dan menambahkan tautan formulir secara manual kapan saja.
+              </p>
+            </div>
+            <button onclick="navigateTo('admin')" class="admin-only hidden shrink-0 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
+              <i class="fa-solid fa-pen-to-square mr-1.5"></i> Kelola Tautan Layanan
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2" id="layananCategoryTabs">
+              <button data-cat="Semua" class="layanan-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-700 text-white transition">Semua</button>
+              <button data-cat="BMN & Sarpras" class="layanan-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">BMN & Sarpras</button>
+              <button data-cat="ATK & Kegiatan" class="layanan-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">ATK & Kegiatan</button>
+              <button data-cat="Kepegawaian & Surat" class="layanan-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">Kepegawaian & Surat</button>
+              <button data-cat="Lain-lain" class="layanan-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition">Lain-lain</button>
+            </div>
+            <input type="text" id="searchLayanan" placeholder="Cari layanan..." class="w-full sm:w-60 px-3.5 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-brand-500 bg-white" />
+          </div>
+
+          <div id="layananCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ==================== VIEW 4: INFORMASI PEGAWAI ==================== -->
+        <section id="view-informasi" class="app-section hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Papan Informasi & Pengumuman Pegawai</h3>
+              <p class="text-xs text-slate-500">Informasi kedinasan, SPJ, agenda kegiatan, dan kepegawaian Balai Bahasa Provinsi Lampung.</p>
+            </div>
+            <button id="openAddInfoModalBtn" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition shrink-0">
+              <i class="fa-solid fa-plus mr-1.5"></i> Tambah Informasi
+            </button>
+          </div>
+
+          <div id="infoCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ==================== VIEW 5: DIREKTORI PEGAWAI ==================== -->
+        <section id="view-pegawai" class="app-section hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Direktori Pegawai Balai Bahasa Provinsi Lampung</h3>
+                <p class="text-xs text-slate-500">Terhubung dengan tab <code class="bg-slate-100 px-1.5 py-0.5 rounded">Pegawai</code> di Google Sheet.</p>
+              </div>
+              <button id="openAddPegawaiModalBtn" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold transition shrink-0">
+                <i class="fa-solid fa-user-plus mr-1.5"></i> Tambah Pegawai
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50">
+                    <th class="py-3 px-4 rounded-tl-xl">Nama Pegawai</th>
+                    <th class="py-3 px-4">NIP</th>
+                    <th class="py-3 px-4">Jabatan / Tim Kerja</th>
+                    <th class="py-3 px-4">Peran</th>
+                    <th class="py-3 px-4 text-right rounded-tr-xl">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="pegawaiTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5B: PANEL ADMIN (TINJAUAN LAPORAN & KELOLA TAUTAN) ==================== -->
+        <section id="view-admin" class="app-section hidden space-y-6">
+          <!-- Blok 1: Tinjauan Semua Laporan Perjalanan Dinas -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 mb-1.5">
+                  <i class="fa-solid fa-user-shield"></i> Akses Khusus Admin
+                </span>
+                <h3 class="text-lg font-bold text-slate-900">Tinjauan Semua Laporan Perjalanan Dinas (LRPK)</h3>
+                <p class="text-xs text-slate-500">Periksa seluruh laporan pegawai, ubah status verifikasi, dan cetak dokumen.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="adminFilterStatus" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="Semua">Semua Status</option>
+                  <option value="Menunggu">Menunggu</option>
+                  <option value="Disetujui">Disetujui</option>
+                  <option value="Revisi">Perlu Revisi</option>
+                </select>
+                <input type="text" id="adminSearchLrpk" placeholder="Cari pelapor / kegiatan..." class="w-48 sm:w-56 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50">
+                    <th class="py-3 px-4 rounded-tl-xl">Tanggal & No. ST</th>
+                    <th class="py-3 px-4">Pelapor / NIP</th>
+                    <th class="py-3 px-4">Kegiatan</th>
+                    <th class="py-3 px-4">Status Tinjauan</th>
+                    <th class="py-3 px-4 text-right rounded-tr-xl">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminLrpkTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Blok 2: Kelola Menu Tautan Website (Tampil untuk Semua Pegawai) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <h4 class="font-bold text-slate-900 flex items-center gap-2 mb-1">
+                <i class="fa-solid fa-link text-brand-600"></i>
+                Tambah Menu Tautan Website
+              </h4>
+              <p class="text-xs text-slate-500 mb-4">Tautan yang ditambahkan otomatis tampil di Menu Utama seluruh pegawai & tersimpan ke Google Sheet.</p>
+
+              <form id="addLinkForm" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Menu *</label>
+                  <input type="text" id="linkNama" required placeholder="Contoh: E-Kinerja BKN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">URL Website *</label>
+                  <input type="url" id="linkUrl" required placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Ikon Menu</label>
+                  <select id="linkIkon" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                    <option value="fa-globe">Bola Dunia (Website)</option>
+                    <option value="fa-building-columns">Instansi / Portal</option>
+                    <option value="fa-chart-line">Kinerja / Laporan</option>
+                    <option value="fa-envelope-open-text">Persuratan (SRIKANDI)</option>
+                    <option value="fa-id-badge">Kepegawaian / Presensi</option>
+                    <option value="fa-book">Perpustakaan / Referensi</option>
+                  </select>
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition">
+                  <i class="fa-solid fa-plus mr-1.5"></i> Tambahkan ke Menu Semua Pegawai
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <h4 class="font-bold text-slate-900 mb-1">Daftar Menu Tautan Website Aktif</h4>
+              <p class="text-xs text-slate-500 mb-4">Terhubung ke tab <code class="bg-slate-100 px-1.5 py-0.5 rounded">Tautan_Menu</code> di Google Sheet.</p>
+              <div id="adminLinkList" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Blok 3: Kelola Layanan Internal (BMN, ATK & Lain-lain dengan Link Manual) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <h4 class="font-bold text-slate-900 flex items-center gap-2 mb-1">
+                <i class="fa-solid fa-boxes-stacked text-amber-600"></i>
+                Tambah / Edit Layanan Formulir Manual
+              </h4>
+              <p class="text-xs text-slate-500 mb-4">Tempelkan link formulir buatan Anda sendiri (Google Forms, AppSheet, dll.) untuk BMN, ATK, atau layanan lainnya.</p>
+
+              <form id="adminLayananForm" class="space-y-3.5">
+                <input type="hidden" id="layananEditId" />
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Layanan *</label>
+                  <input type="text" id="layananNama" required placeholder="Contoh: Permohonan Peminjaman BMN" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+                  <select id="layananKategori" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                    <option value="BMN & Sarpras">BMN & Sarpras</option>
+                    <option value="ATK & Kegiatan">ATK & Kegiatan</option>
+                    <option value="Kepegawaian & Surat">Kepegawaian & Surat</option>
+                    <option value="Lain-lain">Lain-lain</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Tautan Formulir (Link Manual) *</label>
+                  <input type="url" id="layananUrl" required placeholder="https://docs.google.com/forms/..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Singkat *</label>
+                  <textarea id="layananDeskripsi" rows="2" required placeholder="Keterangan singkat layanan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Ikon</label>
+                  <select id="layananIkon" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                    <option value="fa-car-side">BMN / Kendaraan & Ruang</option>
+                    <option value="fa-pen-ruler">ATK & Perlengkapan Kegiatan</option>
+                    <option value="fa-file-contract">Surat Tugas / Administrasi</option>
+                    <option value="fa-calendar-check">Cuti & Izin Pegawai</option>
+                    <option value="fa-screwdriver-wrench">Pemeliharaan Sarpras</option>
+                    <option value="fa-folder-open">Layanan Lain-lain</option>
+                  </select>
+                </div>
+                <div class="flex gap-2">
+                  <button type="submit" id="layananSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition">
+                    <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Layanan
+                  </button>
+                  <button type="button" id="layananCancelEditBtn" class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                    Batal
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <h4 class="font-bold text-slate-900 mb-1">Daftar Layanan Internal Pegawai</h4>
+              <p class="text-xs text-slate-500 mb-4">Klik ikon pensil untuk mengganti link formulir manual Anda. Tersinkron 2 arah ke tab <code class="bg-slate-100 px-1.5 py-0.5 rounded">Layanan_Internal</code>.</p>
+              <div id="adminLayananList" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Blok 4: Tambah / Ubah Logo Instansi (Menu Admin) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <h4 class="font-bold text-slate-900 flex items-center gap-2 mb-1">
+                <i class="fa-solid fa-image text-sky-600"></i>
+                Tambah / Ubah Logo Aplikasi SILA
+              </h4>
+              <p class="text-xs text-slate-500 mb-4">Unggah file gambar logo dari perangkat Anda atau tempel tautan (URL) gambar logo. Logo akan otomatis tampil pada halaman Login, Sidebar, dan Kop Surat Cetak.</p>
+
+              <form id="adminLogoForm" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Unggah File Gambar Logo (PNG / JPG / SVG / WebP)</label>
+                  <label class="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer bg-slate-50 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-cloud-arrow-up text-xl text-sky-600 mb-1"></i>
+                    <span class="text-xs font-semibold text-slate-700">Klik untuk memilih file logo dari perangkat</span>
+                    <span class="text-[11px] text-slate-400 mt-0.5">Otomatis dioptimalkan agar ringan & tersimpan permanen</span>
+                    <input type="file" id="adminLogoFileInput" accept="image/*" class="hidden" />
+                  </label>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Atau Masukkan Tautan (URL) Logo</label>
+                  <input type="text" id="adminLogoUrlInput" placeholder="https://.../logo-balai.png" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold transition">
+                    <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Logo
+                  </button>
+                  <button type="button" id="resetAdminLogoBtn" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Logo Bawaan
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
+              <div>
+                <h4 class="font-bold text-slate-900 mb-1">Pratinjau Logo Aktif</h4>
+                <p class="text-xs text-slate-500 mb-4">Tampilan logo saat ini pada kartu putih (Login & Sidebar) serta pada Kop Surat cetak.</p>
+
+                <div class="space-y-3">
+                  <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col items-center justify-center">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Tampilan Halaman Login & Sidebar</span>
+                    <div class="bg-white rounded-xl px-4 py-3 shadow-xs border border-slate-100 w-full max-w-xs flex items-center justify-center">
+                      <div class="app-logo-slot w-full flex items-center justify-center"></div>
+                    </div>
+                  </div>
+
+                  <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-center gap-4">
+                    <div class="app-emblem-wrapper w-12 h-12 shrink-0 hidden items-center justify-center bg-white rounded-xl p-1.5 border border-slate-100">
+                      <div class="app-emblem-slot w-full h-full"></div>
+                    </div>
+                    <div class="min-w-0">
+                      <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Kop Surat Cetak LRPK</span>
+                      <p class="text-xs font-semibold text-slate-700 truncate">Balai Bahasa Provinsi Lampung (Teks Kop Surat)</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p id="adminLogoStatusText" class="text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-100">Status: Menggunakan tampilan tulisan bawaan (tanpa gambar).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: PENGATURAN KEPALA BALAI & GOOGLE SHEET ==================== -->
+        <section id="view-pengaturan" class="app-section hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Pengaturan Manual Kepala Balai -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                  <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">Pengaturan Kepala Balai (Manual)</h3>
+                  <p class="text-xs text-slate-500">Nama & NIP ini otomatis tampil pada kolom tanda tangan cetak LRPK.</p>
+                </div>
+              </div>
+
+              <form id="kepalaForm" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Kepala Balai (beserta gelar) *</label>
+                  <input type="text" id="cfgKepalaNama" required placeholder="Contoh: Desi Ari Pressanti, S.S., M.Hum." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">NIP Kepala Balai *</label>
+                  <input type="text" id="cfgKepalaNip" required placeholder="18 digit NIP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition">
+                  <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Kepala Balai
+                </button>
+              </form>
+            </div>
+
+            <!-- Pengaturan Koneksi 1 Google Sheet & AppSheet (Sinkronisasi 2 Arah) -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <i class="fa-solid fa-arrows-rotate"></i>
+                </div>
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">Sinkronisasi 2 Arah: Web App ↔ Google Sheet</h3>
+                  <p class="text-xs text-slate-500">Perubahan di Web langsung memperbarui Google Sheet, dan perubahan di Sheet/AppSheet otomatis masuk ke Web.</p>
+                </div>
+              </div>
+
+              <form id="sheetConfigForm" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">URL Web App Google Apps Script (Backend 1 Sheet)</label>
+                  <input type="url" id="cfgSheetUrl" placeholder="https://script.google.com/macros/s/xxxxx/exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Tautan Aplikasi AppSheet (Opsional)</label>
+                  <input type="url" id="cfgAppSheetUrl" placeholder="https://www.appsheet.com/start/xxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">URL Logo Kustom (Opsional — kosongkan untuk logo bawaan)</label>
+                  <input type="url" id="cfgLogoUrl" placeholder="https://.../logo-balai.png" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+                </div>
+
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div>
+                    <p class="text-xs font-bold text-slate-800">Sinkronisasi Otomatis 2 Arah (Tiap 30 Detik)</p>
+                    <p id="lastSyncText" class="text-[11px] text-slate-500">Terakhir sinkron: Belum pernah</p>
+                  </div>
+                  <label class="inline-flex items-center cursor-pointer shrink-0">
+                    <input type="checkbox" id="cfgAutoSync" class="sr-only peer" />
+                    <div class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-emerald-600"></div>
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button type="submit" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan
+                  </button>
+                  <button type="button" id="testSheetBtn" class="py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold transition">
+                    <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Tarik (Sheet → Web)
+                  </button>
+                  <button type="button" id="pushAllSheetBtn" class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+                    <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Dorong (Web → Sheet)
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Kode Google Apps Script Siap Pakai -->
+          <div class="bg-slate-900 text-slate-100 rounded-2xl p-6 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h4 class="font-bold text-base text-white flex items-center gap-2">
+                  <i class="fa-solid fa-code text-sky-400"></i>
+                  Kode Google Apps Script (Code.gs) — Siap Tempel di Google Sheet Anda
+                </h4>
+                <p class="text-xs text-slate-400 mt-1">
+                  Buka Google Sheet Anda (yang juga dihubungkan ke AppSheet) → klik <strong>Ekstensi &gt; Apps Script</strong> → tempel kode di bawah → <strong>Terapkan (Deploy) &gt; Aplikasi Web (Akses: Siapa saja)</strong> → salin URL-nya ke kolom di atas.
+                </p>
+              </div>
+              <button id="copyAppsScriptBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold shrink-0 transition">
+                <i class="fa-regular fa-copy mr-1"></i> Salin Kode
+              </button>
+            </div>
+            <pre id="appsScriptCode" class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-xs font-mono text-sky-200 overflow-x-auto max-h-72"></pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PRATINJAU & CETAK LRPK ==================== -->
+  <div id="printModal" class="fixed inset-0 z-[80] hidden items-start justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden my-4">
+      <!-- Toolbar Atas (Tidak Ikut Tercetak) -->
+      <div class="no-print bg-brand-900 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="font-bold text-base">Pratinjau Dokumen Resmi LRPK</h3>
+          <p class="text-xs text-sky-200">Cetak 2 rangkap (1 untuk Bendahara, 1 untuk Arsip).</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="doPrintBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+            <i class="fa-solid fa-print mr-1.5"></i> Cetak / Simpan PDF
+          </button>
+          <button id="closePrintModalBtn" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <!-- Bar Cepat Ubah Manual Kepala Balai Sebelum Cetak (Khusus Admin) -->
+      <div class="no-print admin-only hidden bg-amber-50 border-b border-amber-200 px-5 py-3 flex-col sm:flex-row items-stretch sm:items-center gap-2">
+        <span class="text-xs font-bold text-amber-900 shrink-0"><i class="fa-solid fa-user-pen mr-1"></i> Edit Cepat Kepala Balai:</span>
+        <input type="text" id="quickKepalaNama" placeholder="Nama Kepala Balai" class="flex-1 px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs" />
+        <input type="text" id="quickKepalaNip" placeholder="NIP Kepala Balai" class="sm:w-48 px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-mono" />
+        <button id="applyQuickKepalaBtn" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shrink-0">Terapkan</button>
+      </div>
+
+      <!-- AREA DOKUMEN YANG DICETAK -->
+      <div id="printArea" class="p-6 sm:p-10 bg-white text-black text-[13px] leading-relaxed">
+        <!-- Kop Surat -->
+        <div class="border-b-[3px] border-double border-black pb-3 mb-5 flex items-center gap-4">
+          <div class="app-emblem-wrapper w-16 shrink-0 hidden items-center justify-center">
+            <div class="app-emblem-slot w-14 h-14"></div>
+          </div>
+          <div id="printKopText" class="flex-1 text-center">
+            <p class="font-bold text-sm uppercase tracking-wide">Kementerian Pendidikan Dasar dan Menengah</p>
+            <p class="font-extrabold text-base uppercase tracking-wide">Balai Bahasa Provinsi Lampung</p>
+            <p class="text-[11px]">Jalan Beringin II Nomor 40 Kompleks Gubernuran, Teluk Betung, Bandar Lampung</p>
+            <p class="text-[11px]">Telepon (0721) 486408, (0721) 486407, WA: +62 851-7102-0192 • Posel: kantorbahasa.lampung@kemdikbud.go.id</p>
+          </div>
+        </div>
+
+        <div class="text-center font-bold uppercase mb-5">
+          <p class="text-sm">LAPORAN RINGKAS</p>
+          <p class="text-sm">PELAKSANAAN KEGIATAN</p>
+        </div>
+
+        <!-- Tabel Rincian -->
+        <table class="w-full border-collapse mb-4">
+          <tbody id="printDetailTable" class="align-top"></tbody>
+        </table>
+
+        <!-- Hasil Pelaksanaan -->
+        <div class="mb-8">
+          <p class="font-bold mb-1">Hasil Pelaksanaan Kegiatan:</p>
+          <div id="printHasilText" class="whitespace-pre-line text-justify border border-slate-300 p-3 rounded"></div>
+        </div>
+
+        <!-- Kolom Tanda Tangan -->
+        <div class="grid grid-cols-2 gap-8 mt-8">
+          <div>
+            <p>Mengetahui,</p>
+            <p>Kepala Balai Bahasa Provinsi Lampung</p>
+            <div class="h-20"></div>
+            <p id="printKepalaNama" class="font-bold underline"></p>
+            <p id="printKepalaNip"></p>
+          </div>
+          <div>
+            <p id="printTanggalTTD">Bandar Lampung, -</p>
+            <p>Pelaksana,</p>
+            <div class="h-20"></div>
+            <p id="printPelaporNama" class="font-bold underline"></p>
+            <p id="printPelaporNip"></p>
+          </div>
+        </div>
+
+        <!-- Halaman 2: Dokumentasi -->
+        <div class="page-break mt-10 pt-6 border-t border-dashed border-slate-300">
+          <p class="text-center font-bold uppercase text-sm mb-4">DOKUMENTASI KEGIATAN</p>
+          <div id="printPhotoGrid" class="grid grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TAMBAH INFORMASI ==================== -->
+  <div id="addInfoModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Tambah Informasi Pegawai</h3>
+        <button id="closeAddInfoModalBtn" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="addInfoForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Informasi *</label>
+          <input type="text" id="infoJudul" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+          <select id="infoKategori" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+            <option value="Pengumuman">Pengumuman</option>
+            <option value="Keuangan & SPJ">Keuangan & SPJ</option>
+            <option value="Agenda Kegiatan">Agenda Kegiatan</option>
+            <option value="Kepegawaian">Kepegawaian</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Informasi *</label>
+          <textarea id="infoIsi" rows="4" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tautan / Link (Opsional)</label>
+            <input type="url" id="infoTautan" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Label Tombol Tautan (Opsional)</label>
+            <input type="text" id="infoLabelTautan" placeholder="Contoh: Buka Formulir / Unduh PDF" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelAddInfoBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL TAMBAH PEGAWAI ==================== -->
+  <div id="addPegawaiModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Tambah Data Pegawai</h3>
+        <button id="closeAddPegawaiModalBtn" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="addPegawaiForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap (beserta gelar) *</label>
+          <input type="text" id="pegNama" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">NIP (Sekaligus Password Login) *</label>
+          <input type="text" id="pegNip" required placeholder="18 digit NIP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan / Tim Kerja *</label>
+          <input type="text" id="pegJabatan" required placeholder="Contoh: Pengelola Keuangan / Pengkaji Bahasa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Hak Akses *</label>
+          <select id="pegRole" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+            <option value="pegawai">Pegawai</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelAddPegawaiBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-semibold">Simpan Pegawai</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIKA JAVASCRIPT APLIKASI SILA ==================== -->
+  <script>
+    /*************************************************************************
+     * 0. INISIALISASI STATE & DATA BAWAAN APLIKASI SILA
+     *************************************************************************/
+    const STORAGE_KEY = 'sila_bbpl_data_v3';
+
+    const DEFAULT_DATA = {
+      config: {
+        kepalaBalaiNama: 'Desi Ari Pressanti, S.S., M.Hum.',
+        kepalaBalaiNip: '197812162005012001',
+        sheetWebAppUrl: '',
+        appSheetUrl: 'https://www.appsheet.com/',
+        logoUrl: '',
+        autoSync: true,
+        lastSyncAt: ''
+      },
+      pegawai: [
+        { nip: '198202172006042001', nama: 'Anggraini Saputri, S.S., M.M.', jabatan: 'Perencana / Admin SILA', role: 'admin' },
+        { nip: '198505102010121002', nama: 'Endro Prasetyo, S.Kom.', jabatan: 'Arsiparis / Admin SILA', role: 'admin' },
+        { nip: '197811122003122001', nama: 'Tiurma Situmeang, A.Md.', jabatan: 'Bendahara Pengeluaran', role: 'pegawai' },
+        { nip: '197812162005012001', nama: 'Desi Ari Pressanti, S.S., M.Hum.', jabatan: 'Kepala Balai Bahasa Provinsi Lampung', role: 'admin' }
+      ],
+      layananInternal: [
+        {
+          id: 'LAY-BMN-01',
+          nama: 'Permohonan Peminjaman BMN',
+          kategori: 'BMN & Sarpras',
+          deskripsi: 'Formulir permohonan peminjaman kendaraan dinas, aula, ruang rapat, dan perlengkapan BMN kantor.',
+          url: '',
+          ikon: 'fa-car-side'
+        },
+        {
+          id: 'LAY-ATK-01',
+          nama: 'Pengajuan ATK Kegiatan',
+          kategori: 'ATK & Kegiatan',
+          deskripsi: 'Formulir permintaan Alat Tulis Kantor (ATK) dan bahan pendukung pelaksanaan kegiatan.',
+          url: '',
+          ikon: 'fa-pen-ruler'
+        },
+        {
+          id: 'LAY-ST-01',
+          nama: 'Permohonan Surat Tugas & SPPD',
+          kategori: 'Kepegawaian & Surat',
+          deskripsi: 'Pengajuan penerbitan Surat Tugas dan SPPD perjalanan dinas pegawai.',
+          url: '',
+          ikon: 'fa-file-contract'
+        },
+        {
+          id: 'LAY-CUTI-01',
+          nama: 'Pengajuan Cuti & Izin Pegawai',
+          kategori: 'Kepegawaian & Surat',
+          deskripsi: 'Formulir pengajuan cuti tahunan, cuti sakit, atau izin kedinasan pegawai.',
+          url: '',
+          ikon: 'fa-calendar-check'
+        },
+        {
+          id: 'LAY-SARPRAS-01',
+          nama: 'Pemeliharaan & Perbaikan Sarpras',
+          kategori: 'BMN & Sarpras',
+          deskripsi: 'Laporan kerusakan dan permohonan perbaikan fasilitas maupun perangkat kerja.',
+          url: '',
+          ikon: 'fa-screwdriver-wrench'
+        },
+        {
+          id: 'LAY-LAIN-01',
+          nama: 'Layanan Administrasi Lainnya',
+          kategori: 'Lain-lain',
+          deskripsi: 'Formulir layanan umum dan kebutuhan administrasi pegawai lainnya.',
+          url: '',
+          ikon: 'fa-folder-open'
+        }
+      ],
+      tautanMenu: [
+        { id: 'LINK-01', nama: 'Website Balai Bahasa Lampung', url: 'https://kantorbahasalampung.kemdikbud.go.id/', ikon: 'fa-building-columns' },
+        { id: 'LINK-02', nama: 'E-Kinerja BKN', url: 'https://kinerja.bkn.go.id/', ikon: 'fa-chart-line' },
+        { id: 'LINK-03', nama: 'Persuratan SRIKANDI', url: 'https://srikandi.arsip.go.id/', ikon: 'fa-envelope-open-text' },
+        { id: 'LINK-04', nama: 'Portal Kemendikdasmen', url: 'https://www.kemdikdasmen.go.id/', ikon: 'fa-globe' }
+      ],
+      perjalananDinas: [
+        {
+          id: 'LRPK-20240901',
+          createdAt: '2024-09-01',
+          status: 'Disetujui',
+          namaPelapor: 'Anggraini Saputri, S.S., M.M.',
+          nipPelapor: '198202172006042001',
+          namaKegiatan: 'Implementasi PMK No.39 Tahun 2024 Standar Biaya Masukan Tahun Anggaran 2025 pada 22 KRO di Kantor Bahasa Provinsi Lampung',
+          nomorSK: '[SK 7.0] Meningkatnya tata kelola satuan kerja di lingkungan KBP Lampung',
+          nomorIKK: '[IKK 7.2] Nilai Kinerja Anggaran atas Pelaksanaan RKA-K/L Satker minimal 93',
+          pelaksana: 'Anggraini Saputri, S.S.,M.M./198202172006042001; Tiurma Situmeang, A.Md./197811122003122001',
+          tglST: '2024-08-31',
+          noST: '0962/I5.21/PR.07.05/2024',
+          lamaHari: '2',
+          tglBerangkat: '2024-08-31',
+          tglKembali: '2024-09-01',
+          tempat: 'Kantor Bahasa Provinsi Lampung',
+          tujuan: 'Penerapan penggunaan Standar Biaya Masukan Tahun Anggaran 2025 sebagaimana dimaksud dalam Pasal 2 berpedoman pada Peraturan Menteri Keuangan mengenai Perencanaan Anggaran, Pelaksanaan Anggaran, serta Akuntansi dan Pelaporan Keuangan',
+          hasil: 'Standar Biaya Masukan Tahun Anggaran 2025 merupakan satuan biaya berupa harga satuan, tarif, dan indeks yang ditetapkan untuk menghasilkan biaya komponen keluaran dalam penyusunan Rencana Kerja dan Anggaran Tahun Anggaran 2025 dan diimplementasikan di Satuan Kerja (KBPL)',
+          photos: [],
+          dapobas: { aktif: false }
+        }
+      ],
+      informasi: [
+        {
+          id: 'INFO-01',
+          tanggal: '2025-01-10',
+          kategori: 'Keuangan & SPJ',
+          judul: 'Kelengkapan Berkas SPJ Perjalanan Dinas',
+          isi: 'Cetak formulir LRPK sebanyak 2 rangkap dilampiri Surat Tugas, ditandatangani pelapor dan Kepala Balai. Serahkan 1 lembar ke Tiur (Bendahara) dan 1 lembar ke Endro (Arsip).',
+          tautan: '',
+          labelTautan: ''
+        },
+        {
+          id: 'INFO-02',
+          tanggal: '2025-01-15',
+          kategori: 'Pengumuman',
+          judul: 'Pengisian Data Dapobas Kegiatan Anggaran BBPL',
+          isi: 'Bagi tim kerja yang melaksanakan kegiatan bersumber dari DIPA Balai Bahasa Provinsi Lampung, wajib mengaktifkan dan mengisi Bagian 2 (Data Dapobas) pada formulir LRPK.',
+          tautan: '',
+          labelTautan: ''
+        }
+      ]
+    };
+
+    function loadInitialData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const parsed = JSON.parse(raw);
+        return {
+          config: { ...DEFAULT_DATA.config, ...(parsed.config || {}) },
+          pegawai: Array.isArray(parsed.pegawai) && parsed.pegawai.length ? parsed.pegawai : [...DEFAULT_DATA.pegawai],
+          layananInternal: Array.isArray(parsed.layananInternal) ? parsed.layananInternal : [...DEFAULT_DATA.layananInternal],
+          tautanMenu: Array.isArray(parsed.tautanMenu) ? parsed.tautanMenu : [...DEFAULT_DATA.tautanMenu],
+          perjalananDinas: Array.isArray(parsed.perjalananDinas) ? parsed.perjalananDinas : [...DEFAULT_DATA.perjalananDinas],
+          informasi: Array.isArray(parsed.informasi) ? parsed.informasi : [...DEFAULT_DATA.informasi]
+        };
+      } catch (e) {
+        console.warn('Memuat data bawaan karena cache lokal bermasalah:', e);
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    let appData = loadInitialData();
+    let currentUser = null;
+    let uploadedPhotos = [];
+    let activePrintRecord = null;
+    let activeLayananCategory = 'Semua';
+    let isSyncing = false;
+    let autoSyncTimer = null;
+
+    /*************************************************************************
+     * 1. IDENTITAS TULISAN BAWAAN (KEMENDIKDASMEN - BALAI BAHASA PROVINSI LAMPUNG)
+     *************************************************************************/
+    const TEXT_LOGO_HTML = `
+      <div class="text-center leading-tight py-0.5 select-none">
+        <div class="text-xl sm:text-2xl font-extrabold tracking-tight">
+          <span class="text-[#0074BC]">Kemen</span><span class="text-[#F29F05]">dikdasmen</span>
+        </div>
+        <div class="text-xs sm:text-[13px] font-semibold text-slate-800 mt-0.5">
+          Balai Bahasa Provinsi Lampung
+        </div>
+      </div>
+    `;
+
+    function renderBrandLogos() {
+      const customUrl = appData.config.logoUrl?.trim();
+      document.querySelectorAll('.app-logo-slot').forEach(slot => {
+        if (customUrl) {
+          slot.innerHTML = `<img src="${customUrl}" alt="Logo Balai Bahasa Provinsi Lampung" class="max-h-14 w-auto object-contain" onerror="this.parentElement.innerHTML = TEXT_LOGO_HTML" />`;
+        } else {
+          slot.innerHTML = TEXT_LOGO_HTML;
+        }
+      });
+
+      document.querySelectorAll('.app-emblem-wrapper').forEach(wrap => {
+        wrap.classList.toggle('hidden', !customUrl);
+        wrap.classList.toggle('flex', Boolean(customUrl));
+      });
+
+      document.querySelectorAll('.app-emblem-slot').forEach(slot => {
+        slot.innerHTML = customUrl
+          ? `<img src="${customUrl}" alt="Lambang Instansi" class="w-full h-full object-contain" />`
+          : '';
+      });
+
+      const printKopText = document.getElementById('printKopText');
+      if (printKopText) {
+        printKopText.classList.toggle('pr-8', Boolean(customUrl));
+      }
+
+      const logoStatus = document.getElementById('adminLogoStatusText');
+      if (logoStatus) {
+        logoStatus.textContent = customUrl
+          ? 'Status: Menggunakan gambar logo yang diunggah Admin.'
+          : 'Status: Menggunakan tampilan tulisan bawaan (tanpa gambar).';
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.error('Gagal menyimpan data lokal:', e);
+        showToast('Penyimpanan lokal penuh. Foto tidak disimpan ke cache.', 'warning');
+      }
+    }
+
+    /*************************************************************************
+     * 2. SINKRONISASI 2 ARAH (WEB APP <-> 1 GOOGLE SHEET & APPSHEET)
+     *************************************************************************/
+    const APPS_SCRIPT_TEMPLATE = `/**
+ * GOOGLE APPS SCRIPT - SINKRONISASI 2 ARAH APLIKASI SILA (BBPL)
+ * Mendukung: GET (Tarik semua 6 tab ke Web), POST upsert (Tambah/Update by Key),
+ * POST delete (Hapus by Key), dan POST bulkSync (Dorong semua data dari Web ke Sheet).
+ */
+const HEADERS_MAP = {
+  'Pegawai': { key: 'nip', cols: ['nip', 'nama', 'jabatan', 'role'] },
+  'Layanan_Internal': { key: 'id', cols: ['id', 'nama', 'kategori', 'deskripsi', 'url', 'ikon'] },
+  'Tautan_Menu': { key: 'id', cols: ['id', 'nama', 'url', 'ikon'] },
+  'Perjalanan_Dinas': {
+    key: 'id',
+    cols: [
+      'id','createdAt','status','namaPelapor','nipPelapor','namaKegiatan','nomorSK','nomorIKK',
+      'pelaksana','tglST','noST','lamaHari','tglBerangkat','tglKembali','tempat',
+      'tujuan','hasil','jmlPeserta','jmlLembaga','narasumber','materiLink','kosakata','karyaSastra','komunitas'
+    ]
+  },
+  'Informasi': { key: 'id', cols: ['id', 'tanggal', 'kategori', 'judul', 'isi', 'tautan', 'labelTautan'] },
+  'Pengaturan': { key: 'kunci', cols: ['kunci', 'nilai'] }
+};
+
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const result = {
+    pegawai: readSheet(ss, 'Pegawai'),
+    layananInternal: readSheet(ss, 'Layanan_Internal'),
+    tautanMenu: readSheet(ss, 'Tautan_Menu'),
+    perjalananDinas: readSheet(ss, 'Perjalanan_Dinas'),
+    informasi: readSheet(ss, 'Informasi'),
+    pengaturan: readSheet(ss, 'Pengaturan')
+  };
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', syncedAt: new Date().toISOString(), data: result }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const payload = JSON.parse(e.postData.contents);
+  const action = payload.action || 'upsert';
+
+  if (action === 'bulkSync' && payload.allData) {
+    Object.keys(payload.allData).forEach(sheetName => {
+      if (HEADERS_MAP[sheetName] && Array.isArray(payload.allData[sheetName])) {
+        payload.allData[sheetName].forEach(rowObj => upsertRow(ss, sheetName, rowObj));
+      }
+    });
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', action: 'bulkSync' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  const sheetName = payload.sheetName;
+  if (!HEADERS_MAP[sheetName]) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Sheet tidak dikenal' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  if (action === 'delete') {
+    deleteRowByKey(ss, sheetName, payload.keyValue);
+  } else {
+    upsertRow(ss, sheetName, payload.data);
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', action, sheet: sheetName }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getOrCreateSheet(ss, name) {
+  const cfg = HEADERS_MAP[name];
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(cfg.cols);
+  } else if (sheet.getLastRow() === 0) {
+    sheet.appendRow(cfg.cols);
+  }
+  return sheet;
+}
+
+function readSheet(ss, name) {
+  const sheet = getOrCreateSheet(ss, name);
+  const values = sheet.getDataRange().getValues();
+  if (values.length <= 1) return [];
+  const headers = values[0];
+  return values.slice(1)
+    .filter(r => r.some(cell => String(cell).trim() !== ''))
+    .map(row => {
+      const obj = {};
+      headers.forEach((h, i) => obj[h] = row[i] !== undefined ? String(row[i]) : '');
+      return obj;
+    });
+}
+
+function upsertRow(ss, name, rowObj) {
+  const cfg = HEADERS_MAP[name];
+  const sheet = getOrCreateSheet(ss, name);
+  const values = sheet.getDataRange().getValues();
+  const keyIdx = cfg.cols.indexOf(cfg.key);
+  const targetKey = String(rowObj[cfg.key] || '').trim();
+  const rowValues = cfg.cols.map(c => rowObj[c] !== undefined ? rowObj[c] : '');
+
+  for (let i = 1; i < values.length; i++) {
+    if (String(values[i][keyIdx]).trim() === targetKey && targetKey !== '') {
+      sheet.getRange(i + 1, 1, 1, rowValues.length).setValues([rowValues]);
+      return;
+    }
+  }
+  sheet.appendRow(rowValues);
+}
+
+function deleteRowByKey(ss, name, keyValue) {
+  const cfg = HEADERS_MAP[name];
+  const sheet = getOrCreateSheet(ss, name);
+  const values = sheet.getDataRange().getValues();
+  const keyIdx = cfg.cols.indexOf(cfg.key);
+  const targetKey = String(keyValue || '').trim();
+
+  for (let i = values.length - 1; i >= 1; i--) {
+    if (String(values[i][keyIdx]).trim() === targetKey && targetKey !== '') {
+      sheet.deleteRow(i + 1);
+    }
+  }
+}`;
+
+    async function pushToGoogleSheet(sheetName, dataObj, action = 'upsert', keyValue = '') {
+      const url = appData.config.sheetWebAppUrl?.trim();
+      if (!url) return false;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, sheetName, data: dataObj, keyValue })
+        });
+        appData.config.lastSyncAt = new Date().toLocaleTimeString('id-ID');
+        saveData();
+        updateHeaderAndConfigUI();
+        return true;
+      } catch (err) {
+        console.error('Gagal sinkron ke Sheet:', err);
+        showToast('Tersimpan lokal. Gagal mengirim ke Google Sheet.', 'warning');
+        return false;
+      }
+    }
+
+    async function pushAllToGoogleSheet() {
+      const url = appData.config.sheetWebAppUrl?.trim();
+      if (!url) {
+        showToast('Isi URL Web App Google Apps Script terlebih dahulu.', 'warning');
+        return;
+      }
+      try {
+        setSyncVisual(true);
+        const lrpkFlat = appData.perjalananDinas.map(item => ({
+          id: item.id,
+          createdAt: item.createdAt,
+          status: item.status || 'Menunggu',
+          namaPelapor: item.namaPelapor,
+          nipPelapor: item.nipPelapor,
+          namaKegiatan: item.namaKegiatan,
+          nomorSK: item.nomorSK,
+          nomorIKK: item.nomorIKK,
+          pelaksana: item.pelaksana,
+          tglST: item.tglST,
+          noST: item.noST,
+          lamaHari: item.lamaHari,
+          tglBerangkat: item.tglBerangkat,
+          tglKembali: item.tglKembali,
+          tempat: item.tempat,
+          tujuan: item.tujuan,
+          hasil: item.hasil,
+          jmlPeserta: item.dapobas?.jmlPeserta || '',
+          jmlLembaga: item.dapobas?.jmlLembaga || '',
+          narasumber: item.dapobas?.narasumber || '',
+          materiLink: item.dapobas?.materiLink || '',
+          kosakata: item.dapobas?.kosakata || '',
+          karyaSastra: item.dapobas?.karyaSastra || '',
+          komunitas: item.dapobas?.komunitas || ''
+        }));
+
+        const allData = {
+          Pegawai: appData.pegawai,
+          Layanan_Internal: appData.layananInternal,
+          Tautan_Menu: appData.tautanMenu,
+          Perjalanan_Dinas: lrpkFlat,
+          Informasi: appData.informasi,
+          Pengaturan: [
+            { kunci: 'kepalaBalaiNama', nilai: appData.config.kepalaBalaiNama },
+            { kunci: 'kepalaBalaiNip', nilai: appData.config.kepalaBalaiNip },
+            { kunci: 'appSheetUrl', nilai: appData.config.appSheetUrl },
+            { kunci: 'logoUrl', nilai: appData.config.logoUrl }
+          ]
+        };
+
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'bulkSync', allData })
+        });
+        appData.config.lastSyncAt = new Date().toLocaleTimeString('id-ID');
+        saveData();
+        updateHeaderAndConfigUI();
+        showToast('Seluruh data berhasil didorong ke Google Sheet!', 'success');
+      } catch (err) {
+        console.error('Gagal bulk push:', err);
+        showToast('Gagal mendorong data ke Google Sheet.', 'error');
+      } finally {
+        setSyncVisual(false);
+      }
+    }
+
+    async function pullFromGoogleSheet(silent = false) {
+      const url = appData.config.sheetWebAppUrl?.trim();
+      if (!url) {
+        if (!silent) showToast('URL Google Sheet belum diatur. Menggunakan mode penyimpanan lokal.', 'info');
+        return;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+      setSyncVisual(true);
+      try {
+        if (!silent) showToast('Menarik data 2 arah dari Google Sheet...', 'info');
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status === 'ok' && json.data) {
+          if (json.data.pegawai?.length) {
+            appData.pegawai = json.data.pegawai.map(p => ({ role: 'pegawai', ...p }));
+          }
+          if (json.data.layananInternal?.length) {
+            appData.layananInternal = json.data.layananInternal;
+          }
+          if (json.data.tautanMenu?.length) {
+            appData.tautanMenu = json.data.tautanMenu;
+          }
+          if (json.data.informasi?.length) {
+            appData.informasi = json.data.informasi.map(i => ({ tautan: '', labelTautan: '', ...i }));
+          }
+          if (json.data.pengaturan?.length) {
+            json.data.pengaturan.forEach(row => {
+              if (row.kunci === 'kepalaBalaiNama' && row.nilai) appData.config.kepalaBalaiNama = row.nilai;
+              if (row.kunci === 'kepalaBalaiNip' && row.nilai) appData.config.kepalaBalaiNip = row.nilai;
+              if (row.kunci === 'appSheetUrl' && row.nilai) appData.config.appSheetUrl = row.nilai;
+              if (row.kunci === 'logoUrl') appData.config.logoUrl = row.nilai;
+            });
+          }
+          if (json.data.perjalananDinas?.length) {
+            // Pertahankan foto lokal yang mungkin sudah diunggah jika ID cocok
+            const oldPhotosMap = new Map(appData.perjalananDinas.map(x => [x.id, x.photos || []]));
+            appData.perjalananDinas = json.data.perjalananDinas.map(item => ({
+              status: 'Menunggu',
+              ...item,
+              photos: oldPhotosMap.get(item.id) || [],
+              dapobas: {
+                aktif: Boolean(item.jmlPeserta || item.narasumber),
+                jmlPeserta: item.jmlPeserta || '',
+                jmlLembaga: item.jmlLembaga || '',
+                narasumber: item.narasumber || '',
+                materiLink: item.materiLink || '',
+                kosakata: item.kosakata || '',
+                karyaSastra: item.karyaSastra || '',
+                komunitas: item.komunitas || ''
+              }
+            }));
+          }
+          appData.config.lastSyncAt = new Date().toLocaleTimeString('id-ID');
+          saveData();
+          refreshAllViews();
+          if (!silent) showToast('Sinkronisasi 2 arah berhasil!', 'success');
+        }
+      } catch (err) {
+        console.error('Gagal tarik data Sheet:', err);
+        if (!silent) showToast('Gagal menarik data dari Google Sheet. Periksa izin deploy Web App.', 'error');
+      } finally {
+        isSyncing = false;
+        setSyncVisual(false);
+      }
+    }
+
+    function setSyncVisual(spinning) {
+      const icon = document.getElementById('syncIcon');
+      if (icon) icon.classList.toggle('fa-spin', spinning);
+    }
+
+    function setupAutoSync() {
+      if (autoSyncTimer) {
+        clearInterval(autoSyncTimer);
+        autoSyncTimer = null;
+      }
+      if (appData.config.autoSync && appData.config.sheetWebAppUrl?.trim()) {
+        autoSyncTimer = setInterval(() => {
+          if (currentUser && document.visibilityState === 'visible') {
+            pullFromGoogleSheet(true);
+          }
+        }, 30000);
+      }
+    }
+
+    /*************************************************************************
+     * 3. UTILITAS UI: TOAST, CONFIRM MODAL, TANGGAL INDONESIA
+     *************************************************************************/
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-slate-950',
+        info: 'bg-slate-800 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-xmark',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span class="flex-1">${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const okBtn = document.getElementById('confirmOkBtn');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function formatTanggalIndo(dateStr) {
+      if (!dateStr) return '-';
+      const parts = String(dateStr).split('T')[0].split('-');
+      if (parts.length !== 3) return dateStr;
+      const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const d = parseInt(parts[2], 10);
+      const m = parseInt(parts[1], 10) - 1;
+      const y = parts[0];
+      return `${d < 10 ? '0' + d : d} ${bulan[m] || ''} ${y}`;
+    }
+
+    function formatTanggalSlash(dateStr) {
+      if (!dateStr) return '-';
+      const parts = String(dateStr).split('T')[0].split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function getInitials(name) {
+      if (!name) return 'PG';
+      return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    }
+
+    /*************************************************************************
+     * 4. LOGIKA LOGIN (NIP & PASSWORD = NIP)
+     *************************************************************************/
+    document.getElementById('togglePasswordBtn').addEventListener('click', () => {
+      const input = document.getElementById('loginPassword');
+      const icon = document.querySelector('#togglePasswordBtn i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nip = document.getElementById('loginNip').value.trim();
+      const pass = document.getElementById('loginPassword').value.trim();
+
+      if (!nip || !pass) {
+        showToast('Harap masukkan NIP dan kata sandi.', 'error');
+        return;
+      }
+
+      const found = appData.pegawai.find(p => String(p.nip).trim() === nip);
+      if (!found) {
+        showToast('NIP tidak ditemukan dalam direktori pegawai.', 'error');
+        return;
+      }
+
+      // Validasi Password = NIP masing-masing pegawai
+      if (pass !== String(found.nip).trim()) {
+        showToast('Kata sandi salah! Gunakan NIP Anda sebagai kata sandi.', 'error');
+        return;
+      }
+
+      currentUser = found;
+      enterApp();
+    });
+
+    function enterApp() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+
+      document.getElementById('sidebarAvatar').textContent = getInitials(currentUser.nama);
+      document.getElementById('sidebarUserName').textContent = currentUser.nama;
+      document.getElementById('sidebarUserNip').textContent = `NIP. ${currentUser.nip}`;
+      document.getElementById('welcomeUserTitle').textContent = `Halo, ${currentUser.nama.split(',')[0]}!`;
+
+      // Isi otomatis pelapor pada form Perjalanan Dinas
+      document.getElementById('fNamaPelapor').value = currentUser.nama;
+      document.getElementById('fNipPelapor').value = currentUser.nip;
+
+      // Terapkan hak akses Admin vs Pegawai
+      const isAdmin = currentUser.role === 'admin';
+      document.getElementById('adminNavSection').classList.toggle('hidden', !isAdmin);
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin);
+        if (el.classList.contains('flex-col')) {
+          el.classList.toggle('flex', isAdmin);
+        }
+      });
+
+      refreshAllViews();
+      setupAutoSync();
+      if (appData.config.sheetWebAppUrl?.trim()) {
+        pullFromGoogleSheet(true);
+      }
+      navigateTo('dashboard');
+      showToast(`Selamat datang, ${currentUser.nama}`, 'success');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      showConfirm('Keluar dari SILA', 'Apakah Anda yakin ingin keluar dari sesi saat ini?', () => {
+        currentUser = null;
+        document.getElementById('appView').classList.add('hidden');
+        document.getElementById('loginView').classList.remove('hidden');
+        document.getElementById('loginForm').reset();
+        showToast('Anda telah keluar.', 'info');
+      });
+    });
+
+    /*************************************************************************
+     * 5. NAVIGASI & SIDEBAR RESPONSIF
+     *************************************************************************/
+    const PAGE_TITLES = {
+      dashboard: 'Beranda',
+      perjalanan: 'Formulir Perjalanan Dinas (LRPK)',
+      riwayat: 'Arsip & Cetak LRPK',
+      layanan: 'Layanan Internal (BMN, ATK & Lainnya)',
+      informasi: 'Informasi Pegawai',
+      pegawai: 'Direktori Pegawai',
+      admin: 'Panel Admin & Tinjauan Laporan',
+      pengaturan: 'Pengaturan Kepala Balai & Google Sheet'
+    };
+
+    window.navigateTo = function(sectionKey) {
+      // Proteksi halaman khusus Admin
+      if ((sectionKey === 'admin' || sectionKey === 'pengaturan') && (!currentUser || currentUser.role !== 'admin')) {
+        showToast('Akses ditolak. Menu ini hanya untuk Admin.', 'error');
+        return;
+      }
+
+      document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${sectionKey}`);
+      if (target) target.classList.remove('hidden');
+
+      document.getElementById('pageTitle').textContent = PAGE_TITLES[sectionKey] || 'SILA';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === sectionKey) {
+          btn.classList.add('bg-white/15', 'text-white', 'font-semibold');
+          btn.classList.remove('text-slate-300', 'hover:bg-white/10');
+        } else {
+          btn.classList.remove('bg-white/15', 'text-white', 'font-semibold');
+          btn.classList.add('text-slate-300', 'hover:bg-white/10');
+        }
+      });
+
+      closeMobileSidebar();
+    };
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
+    });
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('mobileOverlay').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('mobileOverlay').classList.add('hidden');
+    }
+
+    document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('mobileOverlay').addEventListener('click', closeMobileSidebar);
+
+    /*************************************************************************
+     * 6. RENDER SEMUA TAMPILAN (DASHBOARD, ARSIP, LAYANAN, INFO, PEGAWAI)
+     *************************************************************************/
+    function refreshAllViews() {
+      renderBrandLogos();
+      updateHeaderAndConfigUI();
+      renderExternalLinks();
+      renderDashboard();
+      renderLayananView();
+      renderLrpkTable();
+      renderInfoCards();
+      renderPegawaiTable();
+      renderAdminView();
+    }
+
+    function updateHeaderAndConfigUI() {
+      const hasSheet = Boolean(appData.config.sheetWebAppUrl && appData.config.sheetWebAppUrl.trim());
+      const syncDot = document.getElementById('syncDot');
+      const syncLabel = document.getElementById('syncLabel');
+      if (syncDot && syncLabel) {
+        syncDot.className = `w-2 h-2 rounded-full ${hasSheet ? 'bg-emerald-500' : 'bg-amber-500'}`;
+        syncLabel.textContent = hasSheet ? 'Sinkron 2 Arah' : 'Mode Lokal';
+      }
+
+      const lastSyncText = document.getElementById('lastSyncText');
+      if (lastSyncText) {
+        lastSyncText.textContent = appData.config.lastSyncAt
+          ? `Terakhir sinkron: ${appData.config.lastSyncAt}`
+          : 'Terakhir sinkron: Belum pernah';
+      }
+
+      const appSheetBtn = document.getElementById('openAppSheetTopBtn');
+      if (appSheetBtn) {
+        appSheetBtn.href = appData.config.appSheetUrl || 'https://www.appsheet.com/';
+      }
+
+      const statKepala = document.getElementById('statKepalaBalai');
+      const statKepalaNip = document.getElementById('statKepalaNip');
+      const formKepalaPreview = document.getElementById('formKepalaPreview');
+      if (statKepala) statKepala.textContent = appData.config.kepalaBalaiNama || '-';
+      if (statKepalaNip) statKepalaNip.textContent = `NIP: ${appData.config.kepalaBalaiNip || '-'}`;
+      if (formKepalaPreview) {
+        formKepalaPreview.textContent = `${appData.config.kepalaBalaiNama || '-'} (NIP ${appData.config.kepalaBalaiNip || '-'})`;
+      }
+
+      const cfgNama = document.getElementById('cfgKepalaNama');
+      const cfgNip = document.getElementById('cfgKepalaNip');
+      const cfgSheet = document.getElementById('cfgSheetUrl');
+      const cfgAppSheet = document.getElementById('cfgAppSheetUrl');
+      const cfgLogo = document.getElementById('cfgLogoUrl');
+      const adminLogoInput = document.getElementById('adminLogoUrlInput');
+      const cfgAutoSync = document.getElementById('cfgAutoSync');
+      if (cfgNama) cfgNama.value = appData.config.kepalaBalaiNama || '';
+      if (cfgNip) cfgNip.value = appData.config.kepalaBalaiNip || '';
+      if (cfgSheet) cfgSheet.value = appData.config.sheetWebAppUrl || '';
+      if (cfgAppSheet) cfgAppSheet.value = appData.config.appSheetUrl || '';
+      if (cfgLogo) cfgLogo.value = appData.config.logoUrl || '';
+      if (adminLogoInput) adminLogoInput.value = appData.config.logoUrl || '';
+      if (cfgAutoSync) cfgAutoSync.checked = Boolean(appData.config.autoSync);
+    }
+
+    function renderDashboard() {
+      document.getElementById('statTotalLrpk').textContent = appData.perjalananDinas.length;
+      document.getElementById('statTotalPegawai').textContent = appData.pegawai.length;
+      document.getElementById('statTotalInfo').textContent = appData.informasi.length;
+
+      // Render layanan cepat di Beranda (Taplink style)
+      const dashLayGrid = document.getElementById('dashboardLayananGrid');
+      if (dashLayGrid) {
+        const topServices = appData.layananInternal.slice(0, 6);
+        dashLayGrid.innerHTML = topServices.map(item => `
+          <button onclick="openLayananLink('${item.id}')" class="text-left p-4 rounded-2xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 transition flex items-center gap-3.5 group">
+            <div class="w-11 h-11 rounded-xl bg-brand-50 group-hover:bg-brand-600 text-brand-700 group-hover:text-white flex items-center justify-center shrink-0 transition">
+              <i class="fa-solid ${item.ikon || 'fa-folder-open'} text-base"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-slate-900 truncate">${item.nama}</p>
+              <p class="text-[11px] text-slate-500 truncate">${item.url ? 'Formulir tersedia • Klik untuk buka' : 'Link formulir belum diatur Admin'}</p>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400 group-hover:text-brand-600 shrink-0"></i>
+          </button>
+        `).join('');
+      }
+
+      const list = document.getElementById('dashboardRecentList');
+      const recent = appData.perjalananDinas.slice(0, 4);
+      if (recent.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Belum ada laporan perjalanan dinas.</p>`;
+        return;
+      }
+
+      list.innerHTML = recent.map(item => `
+        <div class="p-3.5 rounded-xl border border-slate-200 hover:border-brand-300 bg-slate-50/50 transition flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-slate-900 truncate">${item.namaKegiatan}</p>
+            <p class="text-xs text-slate-500 mt-0.5 truncate">${item.namaPelapor} • ${formatTanggalIndo(item.tglBerangkat)}</p>
+          </div>
+          <button onclick="openPrintPreview('${item.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold shrink-0">
+            <i class="fa-solid fa-print mr-1"></i> Cetak
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderLrpkTable() {
+      const tbody = document.getElementById('lrpkTableBody');
+      if (!tbody) return;
+      const q = (document.getElementById('searchLrpk')?.value || '').toLowerCase();
+
+      const filtered = appData.perjalananDinas.filter(item =>
+        item.namaKegiatan.toLowerCase().includes(q) ||
+        item.namaPelapor.toLowerCase().includes(q) ||
+        (item.noST || '').toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada arsip laporan yang ditemukan.</td></tr>`;
+        return;
+      }
+
+      const statusBadge = {
+        'Disetujui': 'bg-emerald-100 text-emerald-800',
+        'Revisi': 'bg-rose-100 text-rose-800',
+        'Menunggu': 'bg-amber-100 text-amber-800'
+      };
+
+      tbody.innerHTML = filtered.map(item => {
+        const st = item.status || 'Menunggu';
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <p class="font-semibold text-slate-800">${formatTanggalIndo(item.tglBerangkat)}</p>
+              <p class="text-xs text-slate-500 font-mono">${item.noST || '-'}</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <p class="font-medium text-slate-800">${item.namaPelapor}</p>
+              <p class="text-xs text-slate-500 font-mono">${item.nipPelapor}</p>
+            </td>
+            <td class="py-3.5 px-4 max-w-xs">
+              <p class="font-medium text-slate-900 line-clamp-2">${item.namaKegiatan}</p>
+              <p class="text-xs text-slate-500">${item.tempat}</p>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${statusBadge[st] || statusBadge['Menunggu']}">${st}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+              <button onclick="openPrintPreview('${item.id}')" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
+                <i class="fa-solid fa-print mr-1"></i> Cetak
+              </button>
+              <button onclick="deleteLrpk('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('searchLrpk').addEventListener('input', renderLrpkTable);
+
+    function renderLayananView() {
+      const grid = document.getElementById('layananCardsGrid');
+      if (!grid) return;
+      const q = (document.getElementById('searchLayanan')?.value || '').toLowerCase();
+
+      const filtered = appData.layananInternal.filter(item => {
+        const matchCat = activeLayananCategory === 'Semua' || item.kategori === activeLayananCategory;
+        const matchText = item.nama.toLowerCase().includes(q) || (item.deskripsi || '').toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">Tidak ada layanan yang sesuai.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const hasUrl = Boolean(item.url && item.url.trim());
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md hover:border-brand-300 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg shrink-0">
+                  <i class="fa-solid ${item.ikon || 'fa-folder-open'}"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">${item.kategori}</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-base mb-1.5">${item.nama}</h4>
+              <p class="text-xs text-slate-600 leading-relaxed mb-4">${item.deskripsi || '-'}</p>
+            </div>
+            <button onclick="openLayananLink('${item.id}')" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${hasUrl ? 'bg-brand-700 hover:bg-brand-800 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}">
+              <span>${hasUrl ? 'Buka Formulir Layanan' : 'Link Belum Diatur Admin'}</span>
+              <i class="fa-solid ${hasUrl ? 'fa-arrow-up-right-from-square' : 'fa-circle-info'}"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openLayananLink = function(id) {
+      const item = appData.layananInternal.find(l => l.id === id);
+      if (!item) return;
+      if (item.url && item.url.trim()) {
+        window.open(item.url.trim(), '_blank', 'noopener,noreferrer');
+      } else {
+        showToast(`Link formulir "${item.nama}" belum diisi. Admin dapat menambahkannya di Panel Admin.`, 'warning');
+      }
+    };
+
+    document.querySelectorAll('.layanan-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeLayananCategory = btn.dataset.cat;
+        document.querySelectorAll('.layanan-cat-btn').forEach(b => {
+          if (b.dataset.cat === activeLayananCategory) {
+            b.className = 'layanan-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-brand-700 text-white transition';
+          } else {
+            b.className = 'layanan-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition';
+          }
+        });
+        renderLayananView();
+      });
+    });
+
+    document.getElementById('searchLayanan').addEventListener('input', renderLayananView);
+
+    function renderExternalLinks() {
+      const sidebarBox = document.getElementById('sidebarExternalLinks');
+      if (!appData.tautanMenu.length) {
+        sidebarBox.innerHTML = `<p class="px-3.5 py-2 text-xs text-slate-400 italic">Belum ada tautan</p>`;
+      } else {
+        sidebarBox.innerHTML = appData.tautanMenu.map(link => `
+          <a href="${link.url}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+            <span class="flex items-center gap-3 min-w-0">
+              <i class="fa-solid ${link.ikon || 'fa-globe'} w-5 text-center text-sky-300 shrink-0"></i>
+              <span class="truncate">${link.nama}</span>
+            </span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-400 shrink-0"></i>
+          </a>
+        `).join('');
+      }
+    }
+
+    function renderAdminView() {
+      // 1. Render tabel tinjauan semua laporan
+      const tbody = document.getElementById('adminLrpkTableBody');
+      if (tbody) {
+        const statusFilter = document.getElementById('adminFilterStatus')?.value || 'Semua';
+        const q = (document.getElementById('adminSearchLrpk')?.value || '').toLowerCase();
+
+        const filtered = appData.perjalananDinas.filter(item => {
+          const matchStatus = statusFilter === 'Semua' || (item.status || 'Menunggu') === statusFilter;
+          const matchText =
+            item.namaKegiatan.toLowerCase().includes(q) ||
+            item.namaPelapor.toLowerCase().includes(q) ||
+            (item.noST || '').toLowerCase().includes(q);
+          return matchStatus && matchText;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Tidak ada laporan yang sesuai.</td></tr>`;
+        } else {
+          const statusStyle = {
+            'Disetujui': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            'Revisi': 'bg-rose-100 text-rose-800 border-rose-200',
+            'Menunggu': 'bg-amber-100 text-amber-800 border-amber-200'
+          };
+          tbody.innerHTML = filtered.map(item => {
+            const st = item.status || 'Menunggu';
+            return `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <p class="font-semibold text-slate-800">${formatTanggalIndo(item.tglBerangkat)}</p>
+                  <p class="text-xs text-slate-500 font-mono">${item.noST || '-'}</p>
+                </td>
+                <td class="py-3.5 px-4">
+                  <p class="font-medium text-slate-800">${item.namaPelapor}</p>
+                  <p class="text-xs text-slate-500 font-mono">${item.nipPelapor}</p>
+                </td>
+                <td class="py-3.5 px-4 max-w-xs">
+                  <p class="font-medium text-slate-900 line-clamp-2">${item.namaKegiatan}</p>
+                  <p class="text-xs text-slate-500">${item.tempat}</p>
+                </td>
+                <td class="py-3.5 px-4">
+                  <select onchange="updateLrpkStatus('${item.id}', this.value)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border outline-none cursor-pointer ${statusStyle[st] || statusStyle['Menunggu']}">
+                    <option value="Menunggu" ${st === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+                    <option value="Disetujui" ${st === 'Disetujui' ? 'selected' : ''}>Disetujui</option>
+                    <option value="Revisi" ${st === 'Revisi' ? 'selected' : ''}>Perlu Revisi</option>
+                  </select>
+                </td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+                  <button onclick="openPrintPreview('${item.id}')" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
+                    <i class="fa-solid fa-eye mr-1"></i> Tinjau & Cetak
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // 2. Render daftar tautan menu di Panel Admin
+      const linkList = document.getElementById('adminLinkList');
+      if (linkList) {
+        if (!appData.tautanMenu.length) {
+          linkList.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Belum ada tautan website.</p>`;
+        } else {
+          linkList.innerHTML = appData.tautanMenu.map(link => `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
+                  <i class="fa-solid ${link.ikon || 'fa-globe'}"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-slate-900 truncate">${link.nama}</p>
+                  <a href="${link.url}" target="_blank" class="text-xs text-brand-600 hover:underline truncate block">${link.url}</a>
+                </div>
+              </div>
+              <button onclick="deleteExternalLink('${link.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold shrink-0">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          `).join('');
+        }
+      }
+
+      // 3. Render daftar layanan internal (BMN, ATK, dll) di Panel Admin
+      const layananList = document.getElementById('adminLayananList');
+      if (layananList) {
+        if (!appData.layananInternal.length) {
+          layananList.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Belum ada layanan internal.</p>`;
+        } else {
+          layananList.innerHTML = appData.layananInternal.map(item => `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                  <i class="fa-solid ${item.ikon || 'fa-folder-open'}"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-slate-900 truncate">${item.nama}</p>
+                  <p class="text-[11px] text-slate-500 truncate">${item.url ? item.url : '<span class="text-amber-600 font-semibold">Link formulir belum diisi</span>'}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="editAdminLayanan('${item.id}')" title="Edit Link / Detail" class="px-2.5 py-1.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button onclick="deleteAdminLayanan('${item.id}')" title="Hapus Layanan" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    window.editAdminLayanan = function(id) {
+      const item = appData.layananInternal.find(l => l.id === id);
+      if (!item) return;
+      document.getElementById('layananEditId').value = item.id;
+      document.getElementById('layananNama').value = item.nama;
+      document.getElementById('layananKategori').value = item.kategori;
+      document.getElementById('layananUrl').value = item.url || '';
+      document.getElementById('layananDeskripsi').value = item.deskripsi || '';
+      document.getElementById('layananIkon').value = item.ikon || 'fa-folder-open';
+      document.getElementById('layananSubmitBtn').innerHTML = '<i class="fa-solid fa-check mr-1.5"></i> Perbarui Layanan';
+      document.getElementById('layananCancelEditBtn').classList.remove('hidden');
+      document.getElementById('layananUrl').focus();
+    };
+
+    function resetAdminLayananForm() {
+      document.getElementById('adminLayananForm').reset();
+      document.getElementById('layananEditId').value = '';
+      document.getElementById('layananSubmitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Layanan';
+      document.getElementById('layananCancelEditBtn').classList.add('hidden');
+    }
+
+    document.getElementById('layananCancelEditBtn').addEventListener('click', resetAdminLayananForm);
+
+    document.getElementById('adminLayananForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('layananEditId').value.trim();
+      const payload = {
+        id: editId || ('LAY-' + Date.now()),
+        nama: document.getElementById('layananNama').value.trim(),
+        kategori: document.getElementById('layananKategori').value,
+        url: document.getElementById('layananUrl').value.trim(),
+        deskripsi: document.getElementById('layananDeskripsi').value.trim(),
+        ikon: document.getElementById('layananIkon').value
+      };
+
+      if (editId) {
+        const idx = appData.layananInternal.findIndex(l => l.id === editId);
+        if (idx >= 0) appData.layananInternal[idx] = payload;
+      } else {
+        appData.layananInternal.push(payload);
+      }
+
+      saveData();
+      refreshAllViews();
+      resetAdminLayananForm();
+      await pushToGoogleSheet('Layanan_Internal', payload, 'upsert');
+      showToast(editId ? 'Tautan layanan berhasil diperbarui!' : 'Layanan baru berhasil ditambahkan!', 'success');
+    });
+
+    window.deleteAdminLayanan = function(id) {
+      showConfirm('Hapus Layanan', 'Layanan ini akan dihapus dari portal pegawai dan Google Sheet. Lanjutkan?', async () => {
+        appData.layananInternal = appData.layananInternal.filter(l => l.id !== id);
+        saveData();
+        refreshAllViews();
+        await pushToGoogleSheet('Layanan_Internal', {}, 'delete', id);
+        showToast('Layanan berhasil dihapus.', 'info');
+      });
+    };
+
+    window.updateLrpkStatus = async function(id, newStatus) {
+      const target = appData.perjalananDinas.find(x => x.id === id);
+      if (!target) return;
+      target.status = newStatus;
+      saveData();
+      refreshAllViews();
+      const sheetPayload = {
+        ...target,
+        jmlPeserta: target.dapobas?.jmlPeserta || '',
+        jmlLembaga: target.dapobas?.jmlLembaga || '',
+        narasumber: target.dapobas?.narasumber || '',
+        materiLink: target.dapobas?.materiLink || '',
+        kosakata: target.dapobas?.kosakata || '',
+        karyaSastra: target.dapobas?.karyaSastra || '',
+        komunitas: target.dapobas?.komunitas || ''
+      };
+      delete sheetPayload.photos;
+      delete sheetPayload.dapobas;
+      await pushToGoogleSheet('Perjalanan_Dinas', sheetPayload, 'upsert');
+      showToast(`Status laporan diperbarui menjadi "${newStatus}".`, 'success');
+    };
+
+    window.deleteExternalLink = function(id) {
+      showConfirm('Hapus Tautan Menu', 'Tautan website ini akan dihapus dari Menu Utama semua pegawai. Lanjutkan?', async () => {
+        appData.tautanMenu = appData.tautanMenu.filter(l => l.id !== id);
+        saveData();
+        refreshAllViews();
+        await pushToGoogleSheet('Tautan_Menu', {}, 'delete', id);
+        showToast('Tautan menu berhasil dihapus.', 'info');
+      });
+    };
+
+    document.getElementById('adminFilterStatus').addEventListener('change', renderAdminView);
+    document.getElementById('adminSearchLrpk').addEventListener('input', renderAdminView);
+
+    document.getElementById('addLinkForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newLink = {
+        id: 'LINK-' + Date.now(),
+        nama: document.getElementById('linkNama').value.trim(),
+        url: document.getElementById('linkUrl').value.trim(),
+        ikon: document.getElementById('linkIkon').value
+      };
+      appData.tautanMenu.push(newLink);
+      saveData();
+      refreshAllViews();
+      e.target.reset();
+      await pushToGoogleSheet('Tautan_Menu', newLink);
+      showToast('Menu tautan website berhasil ditambahkan untuk semua pegawai!', 'success');
+    });
+
+    window.deleteLrpk = function(id) {
+      showConfirm('Hapus Laporan', 'Apakah Anda yakin ingin menghapus arsip laporan ini?', async () => {
+        appData.perjalananDinas = appData.perjalananDinas.filter(x => x.id !== id);
+        saveData();
+        refreshAllViews();
+        await pushToGoogleSheet('Perjalanan_Dinas', {}, 'delete', id);
+        showToast('Laporan berhasil dihapus.', 'info');
+      });
+    };
+
+    function renderInfoCards() {
+      const grid = document.getElementById('infoCardsGrid');
+      if (appData.informasi.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">Belum ada informasi pegawai.</div>`;
+        return;
+      }
+
+      const badgeColor = {
+        'Pengumuman': 'bg-sky-100 text-sky-700',
+        'Keuangan & SPJ': 'bg-amber-100 text-amber-800',
+        'Agenda Kegiatan': 'bg-emerald-100 text-emerald-700',
+        'Kepegawaian': 'bg-purple-100 text-purple-700'
+      };
+
+      grid.innerHTML = appData.informasi.map(info => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeColor[info.kategori] || 'bg-slate-100 text-slate-700'}">${info.kategori}</span>
+              <span class="text-xs text-slate-400">${formatTanggalIndo(info.tanggal)}</span>
+            </div>
+            <h4 class="font-bold text-slate-900 mb-2">${info.judul}</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">${info.isi}</p>
+            ${info.tautan ? `
+              <a href="${info.tautan}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">
+                <i class="fa-solid fa-link"></i>
+                <span>${info.labelTautan || 'Buka Tautan'}</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+            ` : ''}
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+            <button onclick="deleteInfo('${info.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-medium">
+              <i class="fa-solid fa-trash-can mr-1"></i> Hapus
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.deleteInfo = function(id) {
+      showConfirm('Hapus Informasi', 'Hapus pengumuman ini dari papan informasi?', async () => {
+        appData.informasi = appData.informasi.filter(i => i.id !== id);
+        saveData();
+        refreshAllViews();
+        await pushToGoogleSheet('Informasi', {}, 'delete', id);
+        showToast('Informasi dihapus.', 'info');
+      });
+    };
+
+    function renderPegawaiTable() {
+      const tbody = document.getElementById('pegawaiTableBody');
+      tbody.innerHTML = appData.pegawai.map(p => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3.5 px-4 font-semibold text-slate-900">${p.nama}</td>
+          <td class="py-3.5 px-4 font-mono text-slate-600">${p.nip}</td>
+          <td class="py-3.5 px-4 text-slate-600">${p.jabatan}</td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${p.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">
+              ${p.role === 'admin' ? 'Admin' : 'Pegawai'}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-right">
+            <button onclick="deletePegawai('${p.nip}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.deletePegawai = function(nip) {
+      if (currentUser && currentUser.nip === nip) {
+        showToast('Tidak dapat menghapus akun yang sedang login.', 'warning');
+        return;
+      }
+      showConfirm('Hapus Pegawai', `Hapus pegawai dengan NIP ${nip}?`, async () => {
+        appData.pegawai = appData.pegawai.filter(p => p.nip !== nip);
+        saveData();
+        refreshAllViews();
+        await pushToGoogleSheet('Pegawai', {}, 'delete', nip);
+        showToast('Data pegawai dihapus.', 'info');
+      });
+    };
+
+    /*************************************************************************
+     * 7. LOGIKA FORM PERJALANAN DINAS (LRPK) & UPLOAD FOTO
+     *************************************************************************/
+    // Hitung otomatis lama hari saat tanggal berangkat / kembali diubah
+    function autoCalcDays() {
+      const start = document.getElementById('fTglBerangkat').value;
+      const end = document.getElementById('fTglKembali').value;
+      if (start && end) {
+        const diff = Math.round((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
+        if (diff > 0) document.getElementById('fLamaHari').value = diff;
+      }
+    }
+    document.getElementById('fTglBerangkat').addEventListener('change', autoCalcDays);
+    document.getElementById('fTglKembali').addEventListener('change', autoCalcDays);
+
+    // Toggle Bagian 2 Dapobas
+    document.getElementById('toggleDapobas').addEventListener('change', (e) => {
+      const box = document.getElementById('dapobasFields');
+      if (e.target.checked) {
+        box.classList.remove('hidden');
+        box.classList.add('grid');
+      } else {
+        box.classList.add('hidden');
+        box.classList.remove('grid');
+      }
+    });
+
+    // Preview Upload Foto (maks 6)
+    document.getElementById('fDokumentasi').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files).slice(0, 6);
+      uploadedPhotos = [];
+      const grid = document.getElementById('photoPreviewGrid');
+      grid.innerHTML = '';
+
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          uploadedPhotos[idx] = { src: ev.target.result, caption: `Dokumentasi Kegiatan ${idx + 1}` };
+          renderPhotoPreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    function renderPhotoPreviews() {
+      const grid = document.getElementById('photoPreviewGrid');
+      grid.innerHTML = uploadedPhotos.map((ph, idx) => `
+        <div class="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-xs">
+          <div class="aspect-video bg-slate-100 overflow-hidden">
+            <img src="${ph.src}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
+          </div>
+          <div class="p-2">
+            <input type="text" value="${ph.caption}" oninput="updatePhotoCaption(${idx}, this.value)" placeholder="Keterangan gambar..." class="w-full px-2 py-1 text-xs border border-slate-200 rounded-lg outline-none focus:border-brand-500" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.updatePhotoCaption = function(idx, val) {
+      if (uploadedPhotos[idx]) uploadedPhotos[idx].caption = val;
+    };
+
+    document.getElementById('resetLrpkBtn').addEventListener('click', () => {
+      uploadedPhotos = [];
+      document.getElementById('photoPreviewGrid').innerHTML = '';
+      setTimeout(() => {
+        if (currentUser) {
+          document.getElementById('fNamaPelapor').value = currentUser.nama;
+          document.getElementById('fNipPelapor').value = currentUser.nip;
+        }
+      }, 50);
+    });
+
+    document.getElementById('lrpkForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const dapobasAktif = document.getElementById('toggleDapobas').checked;
+      const newRecord = {
+        id: 'LRPK-' + Date.now(),
+        createdAt: new Date().toISOString().split('T')[0],
+        status: 'Menunggu',
+        namaPelapor: document.getElementById('fNamaPelapor').value.trim(),
+        nipPelapor: document.getElementById('fNipPelapor').value.trim(),
+        namaKegiatan: document.getElementById('fNamaKegiatan').value.trim(),
+        nomorSK: document.getElementById('fNomorSK').value,
+        nomorIKK: document.getElementById('fNomorIKK').value,
+        pelaksana: document.getElementById('fPelaksana').value.trim(),
+        tglST: document.getElementById('fTglST').value,
+        noST: document.getElementById('fNoST').value.trim(),
+        lamaHari: document.getElementById('fLamaHari').value,
+        tglBerangkat: document.getElementById('fTglBerangkat').value,
+        tglKembali: document.getElementById('fTglKembali').value,
+        tempat: document.getElementById('fTempat').value.trim(),
+        tujuan: document.getElementById('fTujuan').value.trim(),
+        hasil: document.getElementById('fHasil').value.trim(),
+        photos: [...uploadedPhotos],
+        dapobas: {
+          aktif: dapobasAktif,
+          jmlPeserta: dapobasAktif ? document.getElementById('fJmlPeserta').value : '',
+          jmlLembaga: dapobasAktif ? document.getElementById('fJmlLembaga').value : '',
+          narasumber: dapobasAktif ? document.getElementById('fNarasumber').value : '',
+          materiLink: dapobasAktif ? document.getElementById('fMateriLink').value : '',
+          kosakata: dapobasAktif ? document.getElementById('fKosakata').value : '',
+          karyaSastra: dapobasAktif ? document.getElementById('fKaryaSastra').value : '',
+          komunitas: dapobasAktif ? document.getElementById('fKomunitas').value : ''
+        }
+      };
+
+      // Simpan lokal
+      appData.perjalananDinas.unshift(newRecord);
+      saveData();
+      refreshAllViews();
+
+      // Kirim ke Google Sheet (tab Perjalanan_Dinas)
+      const sheetPayload = {
+        ...newRecord,
+        jmlPeserta: newRecord.dapobas.jmlPeserta,
+        jmlLembaga: newRecord.dapobas.jmlLembaga,
+        narasumber: newRecord.dapobas.narasumber,
+        materiLink: newRecord.dapobas.materiLink,
+        kosakata: newRecord.dapobas.kosakata,
+        karyaSastra: newRecord.dapobas.karyaSastra,
+        komunitas: newRecord.dapobas.komunitas
+      };
+      delete sheetPayload.photos;
+      delete sheetPayload.dapobas;
+
+      await pushToGoogleSheet('Perjalanan_Dinas', sheetPayload);
+
+      showToast('Laporan LRPK berhasil disimpan!', 'success');
+
+      // Reset form & buka pratinjau cetak
+      document.getElementById('lrpkForm').reset();
+      uploadedPhotos = [];
+      document.getElementById('photoPreviewGrid').innerHTML = '';
+      if (currentUser) {
+        document.getElementById('fNamaPelapor').value = currentUser.nama;
+        document.getElementById('fNipPelapor').value = currentUser.nip;
+      }
+
+      openPrintPreview(newRecord.id);
+    });
+
+    /*************************************************************************
+     * 8. PRATINJAU & CETAK DOKUMEN RESMI LRPK
+     *************************************************************************/
+    window.openPrintPreview = function(id) {
+      const rec = appData.perjalananDinas.find(x => x.id === id);
+      if (!rec) return;
+      activePrintRecord = rec;
+
+      const rows = [
+        ['Nama Kegiatan', rec.namaKegiatan],
+        ['Nomor Sasaran Kegiatan', rec.nomorSK],
+        ['Nomor Indikator Kinerja Kegiatan', rec.nomorIKK],
+        ['Nama Pelaksana/NIP', rec.pelaksana],
+        ['Tanggal Surat Tugas', formatTanggalSlash(rec.tglST)],
+        ['Nomor Surat Tugas', rec.noST],
+        ['Lama Pelaksanaan', `${rec.lamaHari} hari`],
+        ['Tanggal Berangkat', formatTanggalSlash(rec.tglBerangkat)],
+        ['Tanggal Kembali', formatTanggalSlash(rec.tglKembali)],
+        ['Tempat Pelaksanaan', rec.tempat],
+        ['Tujuan Pelaksanaan Kegiatan', rec.tujuan]
+      ];
+
+      document.getElementById('printDetailTable').innerHTML = rows.map(([label, val]) => `
+        <tr>
+          <td class="py-1 pr-3 font-semibold w-56">${label}</td>
+          <td class="py-1 pr-2 w-4">:</td>
+          <td class="py-1">${val || '-'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('printHasilText').textContent = rec.hasil || '-';
+      document.getElementById('printTanggalTTD').textContent = `Bandar Lampung, ${formatTanggalIndo(rec.tglKembali || rec.createdAt)}`;
+      document.getElementById('printPelaporNama').textContent = rec.namaPelapor;
+      document.getElementById('printPelaporNip').textContent = `NIP ${rec.nipPelapor}`;
+
+      // Isi Kepala Balai dari pengaturan (bisa diedit cepat di atas modal)
+      document.getElementById('quickKepalaNama').value = appData.config.kepalaBalaiNama;
+      document.getElementById('quickKepalaNip').value = appData.config.kepalaBalaiNip;
+      applyKepalaToPrint();
+
+      // Render 6 slot foto dokumentasi
+      const photoGrid = document.getElementById('printPhotoGrid');
+      const slots = Array.from({ length: 6 }, (_, i) => (rec.photos && rec.photos[i]) || null);
+      photoGrid.innerHTML = slots.map((ph, idx) => `
+        <div class="border border-slate-400 p-2">
+          <div class="aspect-video bg-slate-100 flex items-center justify-center overflow-hidden mb-1.5">
+            ${ph ? `<img src="${ph.src}" class="w-full h-full object-cover" />` : `<span class="text-[11px] text-slate-400">Foto Dokumentasi ${idx + 1}</span>`}
+          </div>
+          <p class="text-[11px] text-center font-medium">${ph ? ph.caption : 'Keterangan gambar'}</p>
+        </div>
+      `).join('');
+
+      const modal = document.getElementById('printModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    function applyKepalaToPrint() {
+      const nama = document.getElementById('quickKepalaNama').value.trim() || appData.config.kepalaBalaiNama;
+      const nip = document.getElementById('quickKepalaNip').value.trim() || appData.config.kepalaBalaiNip;
+      document.getElementById('printKepalaNama').textContent = nama;
+      document.getElementById('printKepalaNip').textContent = `NIP ${nip}`;
+    }
+
+    document.getElementById('applyQuickKepalaBtn').addEventListener('click', () => {
+      appData.config.kepalaBalaiNama = document.getElementById('quickKepalaNama').value.trim();
+      appData.config.kepalaBalaiNip = document.getElementById('quickKepalaNip').value.trim();
+      saveData();
+      updateHeaderAndConfigUI();
+      applyKepalaToPrint();
+      showToast('Nama & NIP Kepala Balai diperbarui.', 'success');
+    });
+
+    document.getElementById('doPrintBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('closePrintModalBtn').addEventListener('click', () => {
+      document.getElementById('printModal').classList.add('hidden');
+      document.getElementById('printModal').classList.remove('flex');
+    });
+
+    /*************************************************************************
+     * 9. MODAL TAMBAH INFORMASI & TAMBAH PEGAWAI
+     *************************************************************************/
+    const infoModal = document.getElementById('addInfoModal');
+    const toggleInfoModal = (show) => {
+      infoModal.classList.toggle('hidden', !show);
+      infoModal.classList.toggle('flex', show);
+    };
+    document.getElementById('openAddInfoModalBtn').onclick = () => toggleInfoModal(true);
+    document.getElementById('closeAddInfoModalBtn').onclick = () => toggleInfoModal(false);
+    document.getElementById('cancelAddInfoBtn').onclick = () => toggleInfoModal(false);
+
+    document.getElementById('addInfoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newInfo = {
+        id: 'INFO-' + Date.now(),
+        tanggal: new Date().toISOString().split('T')[0],
+        kategori: document.getElementById('infoKategori').value,
+        judul: document.getElementById('infoJudul').value.trim(),
+        isi: document.getElementById('infoIsi').value.trim(),
+        tautan: document.getElementById('infoTautan').value.trim(),
+        labelTautan: document.getElementById('infoLabelTautan').value.trim()
+      };
+      appData.informasi.unshift(newInfo);
+      saveData();
+      refreshAllViews();
+      toggleInfoModal(false);
+      e.target.reset();
+      await pushToGoogleSheet('Informasi', newInfo, 'upsert');
+      showToast('Informasi pegawai berhasil ditambahkan.', 'success');
+    });
+
+    const pegModal = document.getElementById('addPegawaiModal');
+    const togglePegModal = (show) => {
+      pegModal.classList.toggle('hidden', !show);
+      pegModal.classList.toggle('flex', show);
+    };
+    document.getElementById('openAddPegawaiModalBtn').onclick = () => togglePegModal(true);
+    document.getElementById('closeAddPegawaiModalBtn').onclick = () => togglePegModal(false);
+    document.getElementById('cancelAddPegawaiBtn').onclick = () => togglePegModal(false);
+
+    document.getElementById('addPegawaiForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nip = document.getElementById('pegNip').value.trim();
+      if (appData.pegawai.some(p => p.nip === nip)) {
+        showToast('NIP tersebut sudah terdaftar.', 'warning');
+        return;
+      }
+      const newPeg = {
+        nip,
+        nama: document.getElementById('pegNama').value.trim(),
+        jabatan: document.getElementById('pegJabatan').value.trim(),
+        role: document.getElementById('pegRole').value
+      };
+      appData.pegawai.push(newPeg);
+      saveData();
+      refreshAllViews();
+      togglePegModal(false);
+      e.target.reset();
+      await pushToGoogleSheet('Pegawai', newPeg);
+      showToast('Pegawai berhasil ditambahkan dan dapat login dengan NIP.', 'success');
+    });
+
+    /*************************************************************************
+     * 10. PENGATURAN KEPALA BALAI, SHEET & SALIN APPS SCRIPT
+     *************************************************************************/
+    document.getElementById('kepalaForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      appData.config.kepalaBalaiNama = document.getElementById('cfgKepalaNama').value.trim();
+      appData.config.kepalaBalaiNip = document.getElementById('cfgKepalaNip').value.trim();
+      saveData();
+      updateHeaderAndConfigUI();
+      await pushToGoogleSheet('Pengaturan', { kunci: 'kepalaBalaiNama', nilai: appData.config.kepalaBalaiNama }, 'upsert');
+      await pushToGoogleSheet('Pengaturan', { kunci: 'kepalaBalaiNip', nilai: appData.config.kepalaBalaiNip }, 'upsert');
+      showToast('Nama & NIP Kepala Balai berhasil disimpan!', 'success');
+    });
+
+    document.getElementById('sheetConfigForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      appData.config.sheetWebAppUrl = document.getElementById('cfgSheetUrl').value.trim();
+      appData.config.appSheetUrl = document.getElementById('cfgAppSheetUrl').value.trim();
+      appData.config.logoUrl = document.getElementById('cfgLogoUrl').value.trim();
+      appData.config.autoSync = document.getElementById('cfgAutoSync').checked;
+      saveData();
+      renderBrandLogos();
+      updateHeaderAndConfigUI();
+      setupAutoSync();
+      showToast('Pengaturan sinkronisasi 2 arah & logo disimpan.', 'success');
+    });
+
+    // Pengaturan Logo di Menu Admin (Unggah File & URL)
+    document.getElementById('adminLogoFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxWidth = 480;
+          const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const optimizedDataUrl = canvas.toDataURL('image/png', 0.9);
+          document.getElementById('adminLogoUrlInput').value = optimizedDataUrl;
+          appData.config.logoUrl = optimizedDataUrl;
+          renderBrandLogos();
+          showToast('File logo siap. Klik "Simpan Logo" untuk menerapkan secara permanen.', 'info');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('adminLogoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const logoVal = document.getElementById('adminLogoUrlInput').value.trim();
+      appData.config.logoUrl = logoVal;
+      saveData();
+      renderBrandLogos();
+      updateHeaderAndConfigUI();
+      if (logoVal.length <= 45000) {
+        await pushToGoogleSheet('Pengaturan', { kunci: 'logoUrl', nilai: logoVal }, 'upsert');
+      }
+      showToast('Logo instansi berhasil disimpan & diterapkan!', 'success');
+    });
+
+    document.getElementById('resetAdminLogoBtn').addEventListener('click', async () => {
+      appData.config.logoUrl = '';
+      document.getElementById('adminLogoFileInput').value = '';
+      saveData();
+      renderBrandLogos();
+      updateHeaderAndConfigUI();
+      await pushToGoogleSheet('Pengaturan', { kunci: 'logoUrl', nilai: '' }, 'upsert');
+      showToast('Logo dikembalikan ke tampilan tulisan bawaan.', 'info');
+    });
+
+    document.getElementById('syncNowBtn').addEventListener('click', () => {
+      pullFromGoogleSheet(false);
+    });
+
+    document.getElementById('testSheetBtn').addEventListener('click', () => {
+      pullFromGoogleSheet(false);
+    });
+
+    document.getElementById('pushAllSheetBtn').addEventListener('click', () => {
+      pushAllToGoogleSheet();
+    });
+
+    document.getElementById('copyAppsScriptBtn').addEventListener('click', () => {
+      const codeEl = document.getElementById('appsScriptCode');
+      const textarea = document.createElement('textarea');
+      textarea.value = codeEl ? codeEl.textContent : APPS_SCRIPT_TEMPLATE;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Kode Google Apps Script berhasil disalin!', 'success');
+      } catch (err) {
+        showToast('Gagal menyalin kode secara otomatis.', 'error');
+      }
+      document.body.removeChild(textarea);
+    });
+
+    /*************************************************************************
+     * 11. INISIALISASI AWAL
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      const codeBox = document.getElementById('appsScriptCode');
+      if (codeBox) codeBox.textContent = APPS_SCRIPT_TEMPLATE;
+      renderBrandLogos();
+      renderExternalLinks();
+    });
+  </script>
+</body>
+</html>
